@@ -29,6 +29,40 @@ Inteligencia Artificial, VI ciclo · Universidad Nacional de Cañete · 2026-II
 | ADR-002 · Historial sin sobrescribir | [docs/adr/ADR-002-historial-versiones.md](docs/adr/ADR-002-historial-versiones.md) |
 | Validación | [docs/validacion.md](docs/validacion.md) |
 
+## Día 3 · Base de evidencias y aplicación núcleo
+
+| Archivo | Contenido |
+|---|---|
+| [database/schema.sql](database/schema.sql) | 9 tablas; INV-1 a INV-6 e INV-8 con NOT NULL, FK, ENUM, CHECK y triggers |
+| [database/seed.sql](database/seed.sql) | Datos semilla: organización y 3 fuentes oficiales reales; el resto simulado (DEMO-) |
+| [app/](app/) | Aplicación PHP: P1 Ficha de expediente, P2 Directorio, P3 Detalle con evidencia, P4 Registrar o corregir afirmación |
+| [docs/bitacora-dia3.md](docs/bitacora-dia3.md) | Prompts, explicaciones, tareas, enmiendas al diseño y fuentes oficiales |
+
+### Instalación (XAMPP)
+
+1. Inicia **Apache** y **MySQL** en el panel de XAMPP.
+2. Importa la base, en este orden (phpMyAdmin → Importar, o consola):
+   ```
+   C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < database\schema.sql
+   C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < database\seed.sql
+   ```
+   `schema.sql` crea (y reemplaza) la base `preverix`.
+3. Copia la configuración y completa tus credenciales locales (`app/config.php` está en `.gitignore`):
+   ```
+   copy app\config.example.php app\config.php
+   ```
+   En XAMPP por defecto: usuario `root`, contraseña vacía.
+4. Publica la carpeta `app` en Apache con un enlace (no requiere administrador):
+   ```
+   cmd /c mklink /J C:\xampp\htdocs\preverix "<ruta del repositorio>\app"
+   ```
+   o copia la carpeta `app` a `C:\xampp\htdocs\preverix`.
+5. Abre **http://localhost/preverix/**.
+
+Alternativa sin Apache: `C:\xampp\php\php.exe -S localhost:8085 -t app` y abre http://localhost:8085.
+
+Para volver a los datos iniciales, importa de nuevo `schema.sql` y `seed.sql`.
+
 ## Stack
 
 PHP y MySQL sobre XAMPP · HTML, CSS y JavaScript sin frameworks · API de Gemini (JSON) · servidor MCP en Python de solo lectura · n8n · diagramas en Mermaid. Las claves de API van en `.env`, que está excluido por `.gitignore`.

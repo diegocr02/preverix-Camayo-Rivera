@@ -400,3 +400,23 @@ Validación PHP: `plan_r01.length` entre 1 y 5; cada paso tiene `pertinencia` y 
 | INV-6 | `afirmaciones.version`, `version_anterior_id`, `es_historico` + triggers (§2.4) |
 | INV-7 | Marcas `<FUENTE>` y prompt de sistema; campo `instrucciones_ignoradas` del extractor; MCP de solo lectura (§3) |
 | INV-8 | `CHECK chk_demo` en `personas.codigo`; sin columnas de correo/teléfono; `includes/validar.php` (§2.3, §2.6) |
+
+---
+
+## 6. Enmiendas del Día 3
+
+Al construir la base y la aplicación núcleo se corrigió este diseño. La fuente de verdad del modelo de datos es ahora
+`database/schema.sql`. Cada cambio está explicado en `docs/bitacora-dia3.md`, bloque D.
+
+| # | Cambio |
+|---|---|
+| E1 | Carpetas: `database/` (schema.sql, seed.sql) y `app/` (aplicación PHP; `app/inc/` utilidades; `app/config.php` fuera del repositorio). |
+| E2 | `cargos`: + `codigo`, `es_simulado` con CHECK DEMO- (INV-8). |
+| E3 | `fuentes`: + `codigo`, `es_simulada`, `titulo`; CHECK DEMO- y `fecha_dato <= fecha_consulta`. |
+| E4 | `personas`: CHECK `es_simulada = 1 AND codigo LIKE 'DEMO-%'` (ninguna persona real). |
+| E5 | `vinculos`: + `codigo` con CHECK DEMO-. |
+| E6 | `expedientes`: + `cliente`, `pais`, `objetivo` NOT NULL con CHECK de texto no vacío. |
+| E7 | `afirmaciones`: `sujeto_tipo` ENUM; UNIQUE(`codigo`,`version`), UNIQUE(`version_anterior_id`); CHECK de versión y de histórico; trigger `BEFORE INSERT` (sujeto existente, dato simulado solo con fuente simulada, versión = anterior + 1). |
+| E8 | `acciones`: `paso` 1–6, + `hito`, `descripcion` (6 hitos del plan R01). |
+| E9 | Formularios PHP del lado del servidor en lugar de endpoints REST; el expediente se edita en su fila (`version + 1`). |
+| E10 | Pantallas: P1 Ficha de expediente, P2 Directorio, P3 Detalle con evidencia, P4 Registrar o corregir afirmación. Extractor, auditor y plan R01 pasan a P5–P7. |

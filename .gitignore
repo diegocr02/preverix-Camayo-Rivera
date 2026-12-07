@@ -4,3 +4,6 @@ vendor/
 node_modules/
 __pycache__/
 .vscode/
+
+# Configuración local con credenciales (Día 3)
+app/config.php
