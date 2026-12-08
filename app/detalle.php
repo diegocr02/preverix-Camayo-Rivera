@@ -120,7 +120,16 @@ cabecera('Detalle con evidencia', 'p3');
       <?= $a['es_historico'] ? '<span class="badge-vig vig-hist">Histórica</span>' : '<span class="vigente-tag">versión vigente</span>' ?>
       <a class="btn mini" href="afirmacion.php?corregir=<?= (int)$a['id'] ?>">Corregir</a>
     </header>
-    <div class="valor"><?= e($a['valor']) ?></div>
+    <?php if ($a['sujeto_texto'] && $tipo === 'organizacion'): ?><div class="traduccion">Sobre: <?= e($a['sujeto_texto']) ?></div><?php endif; ?>
+    <?php if ($a['idioma'] !== null && ($a['idioma'] === 'en' || $a['atributo'] === 'titulo')): ?>
+      <div class="grid2 campos">
+        <div><span class="lbl">Valor original (tal como aparece en la fuente)</span><div class="valor"><?= e($a['valor']) ?></div></div>
+        <div><span class="lbl">Idioma</span><div><?= $a['idioma'] === 'en' ? 'Inglés (en)' : 'Español (es)' ?></div></div>
+        <div class="ancho"><span class="lbl">Traducción</span><div><?= $a['traduccion_es'] !== null ? e($a['traduccion_es']) : '<em class="muted">— no requiere</em>' ?></div></div>
+      </div>
+    <?php else: ?>
+      <div class="valor"><?= e($a['valor']) ?></div>
+    <?php endif; ?>
     <blockquote>«<?= e($a['texto_literal']) ?>»</blockquote>
     <div><?= insignia_estado($a['estado_evidencia']) ?> <?= insignia_vigencia($a['vigencia']) ?>
       <?= $a['validacion_usuario'] === 'validado' ? '<span class="badge-vig">Validación del usuario registrada aparte</span>' : '' ?></div>

@@ -420,3 +420,25 @@ Al construir la base y la aplicación núcleo se corrigió este diseño. La fuen
 | E8 | `acciones`: `paso` 1–6, + `hito`, `descripcion` (6 hitos del plan R01). |
 | E9 | Formularios PHP del lado del servidor en lugar de endpoints REST; el expediente se edita en su fila (`version + 1`). |
 | E10 | Pantallas: P1 Ficha de expediente, P2 Directorio, P3 Detalle con evidencia, P4 Registrar o corregir afirmación. Extractor, auditor y plan R01 pasan a P5–P7. |
+
+---
+
+## 7. Enmiendas del Día 4 · Motor de IA
+
+«La IA propone y el código decide». El extractor (Gemini, salida JSON con esquema) propone afirmaciones; el verificador
+en código (`app/inc/verificador.php`, reglas VR-1 a VR-8, sin IA) decide qué entra y con qué estado. Este diseño
+reemplaza los contratos de §3.1 (salida del extractor) y la orquestación con n8n para el extractor. Detalle en
+`docs/bitacora-dia4.md`, bloque C.
+
+| # | Cambio |
+|---|---|
+| E11 | `fuentes.tipo_fuente` ENUM(`oficial_cliente`, `declaracion_profesional`, `tercero`) NOT NULL: VR-4 asigna el estado de evidencia según el tipo de fuente. |
+| E12 | Nueva tabla `extracciones`: una fila por ejecución del extractor (fuente, versión del prompt, proveedor, modelo, texto, JSON devuelto, intentos, conteos, instrucciones detectadas). |
+| E13 | Nueva tabla `descartes` (VR-8): cada afirmación rechazada con la regla (`VR-1`..`VR-7`, `REGLA-DATOS`) y el motivo. |
+| E14 | `afirmaciones` + `sujeto_texto`, `idioma`, `traduccion_es`, `es_inferencia`, `extraccion_id`. INV-2 se aplica también al título que declara una persona. |
+| E15 | El trigger `trg_af_before_update` (INV-6) protege también los campos nuevos. |
+| E16 | Salida del extractor: el esquema obligatorio del Documento 4, §3.1 (sin `estado_sugerido`, sin `fuente_id`): el modelo no asigna estado ni vigencia. |
+| E17 | El extractor se llama directamente desde PHP (`app/inc/ia.php`), sin n8n; n8n queda para el Día 5. Contingencia: Groq con el mismo esquema (`IA_PROVEEDOR=groq`). |
+| E18 | Servidor MCP con dos herramientas, `buscar_cargos` y `ver_afirmaciones`, y usuario MySQL `preverix_mcp` con solo SELECT. Reemplaza las cuatro herramientas previstas en §1.3. |
+| E19 | Pantalla P5 «Extraer afirmaciones» (`app/extraer.php`). El auditor y el plan R01 pasan a P6 y P7. |
+| E20 | Un cargo creado por el extractor recibe familia y nivel por palabras de su título (`inferir_familia_nivel()`, en código). |

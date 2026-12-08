@@ -8,6 +8,7 @@ function cabecera(string $titulo, string $activa): void
         'p2' => ['directorio.php', 'P2 · Directorio'],
         'p3' => ['detalle.php', 'P3 · Detalle con evidencia'],
         'p4' => ['afirmacion.php', 'P4 · Registrar afirmación'],
+        'p5' => ['extraer.php', 'P5 · Extraer afirmaciones'],
     ];
     ?><!DOCTYPE html>
 <html lang="es">
@@ -37,7 +38,8 @@ function cabecera(string $titulo, string $activa): void
 function pie(): void
 {
     ?></main>
-<footer>PMV PREVERIX · Día 3 · Base de evidencias · Los registros con código DEMO- son simulados.</footer>
+<script src="js/validacion.js"></script>
+<footer>PMV PREVERIX · Día 4 · Motor de IA: la IA propone y el código decide · Los registros con código DEMO- son simulados.</footer>
 </body>
 </html><?php
 }

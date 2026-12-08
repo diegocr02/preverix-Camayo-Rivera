@@ -135,11 +135,11 @@ cabecera($anterior ? 'Corregir afirmación' : 'Registrar afirmación', 'p4');
     <?php foreach ($errores as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
 
-<form method="post" class="ficha" id="form-af" novalidate>
+<form method="post" class="ficha" id="form-af" novalidate data-validar>
   <input type="hidden" name="corregir" value="<?= (int)$corregir ?>">
   <div class="grid2">
     <label class="ancho">Sujeto (cargo, persona u organización) *
-      <select name="sujeto" required <?= $anterior ? 'disabled' : '' ?>>
+      <select name="sujeto" required data-msg="Elige el cargo, la persona o la organización." <?= $anterior ? 'disabled' : '' ?>>
         <option value="">— elige —</option>
         <?php foreach ($opciones as $grupo => $ops): ?>
           <optgroup label="<?= e($grupo) ?>">
@@ -149,7 +149,7 @@ cabecera($anterior ? 'Corregir afirmación' : 'Registrar afirmación', 'p4');
       </select></label>
     <label>Atributo *<input name="atributo" required value="<?= e($d['atributo']) ?>" <?= $anterior ? 'readonly' : '' ?> placeholder="funcion, area, canal_proveedores…"></label>
     <label>Fuente * <small>(obligatoria: INV-1)</small>
-      <select name="fuente_id" required>
+      <select name="fuente_id" required data-msg="INV-1: una afirmación sin fuente no se guarda. Elige una fuente registrada.">
         <option value="">— sin fuente —</option>
         <?php foreach ($fuentes as $f): ?>
           <option value="<?= (int)$f['id'] ?>" <?= $d['fuente_id'] === (string)$f['id'] ? 'selected' : '' ?>>
@@ -170,20 +170,4 @@ cabecera($anterior ? 'Corregir afirmación' : 'Registrar afirmación', 'p4');
   <button class="btn"><?= $anterior ? 'Guardar corrección (nueva versión)' : 'Guardar afirmación' ?></button>
 </form>
 
-<script>
-// Validación en el formulario: impide enviar sin fuente (INV-1) ni sin los demás campos.
-document.getElementById('form-af').addEventListener('submit', function (ev) {
-  var faltan = [];
-  this.querySelectorAll('[required]').forEach(function (el) {
-    el.classList.remove('invalido');
-    if (!el.disabled && !el.value.trim()) { faltan.push(el.name); el.classList.add('invalido'); }
-  });
-  if (faltan.length) {
-    ev.preventDefault();
-    alert(faltan.indexOf('fuente_id') >= 0
-      ? 'INV-1: una afirmación sin fuente no se guarda. Elige una fuente.'
-      : 'Faltan campos obligatorios: ' + faltan.join(', '));
-  }
-});
-</script>
 <?php pie();

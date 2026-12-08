@@ -46,13 +46,19 @@ INSERT INTO celdas_matriz (id, expediente_id, familia, nivel, codigo_critico, ap
 -- Fuentes (6) · 3 oficiales REALES + 3 SIMULADAS (DEMO-)
 -- Las páginas oficiales no muestran fecha del dato -> fecha_dato NULL (D0, ambigüedad 2)
 -- ---------------------------------------------------------------------
-INSERT INTO fuentes (id, codigo, es_simulada, titulo, url_o_documento, dominio, autor, seccion, idioma, fecha_consulta, fecha_dato) VALUES
-(1, 'FU-001', 0, 'Conociendo a Las Bambas', 'https://www.lasbambas.com/seccion-acerca-de-las-bambas-conociendo-a-las-bambas', 'lasbambas.com', 'Las Bambas', 'Acerca de', 'es', '2026-12-06', NULL),
-(2, 'FU-002', 0, 'Registro para Proveedores', 'https://www.lasbambas.com/proveedores-registro-de-proveedores', 'lasbambas.com', 'Las Bambas', 'Proveedores', 'es', '2026-12-06', NULL),
-(3, 'FU-003', 0, 'Sobre MMG', 'https://www.lasbambas.com/seccion-acerca-de-las-bambas-sobre-mmg', 'lasbambas.com', 'Las Bambas', 'Acerca de', 'es', '2026-12-06', NULL),
-(4, 'DEMO-F-001', 1, 'Organigrama simulado del área de Supply Chain (representa una publicación oficial del cliente)', 'https://demo-organigrama.example/las-bambas/supply-chain', 'demo-organigrama.example', 'Simulado para el reto', 'Organigrama', 'es', '2026-12-06', '2026-10-01'),
-(5, 'DEMO-F-002', 1, 'Nota de prensa sectorial simulada (tercero)', 'https://demo-noticias.example/mineria/abastecimiento-sur', 'demo-noticias.example', 'Simulado para el reto', 'Noticias', 'es', '2026-12-06', '2025-06-15'),
-(6, 'DEMO-F-003', 1, 'Perfiles profesionales simulados (declaraciones propias)', 'https://demo-perfiles.example/perfiles', 'demo-perfiles.example', 'Simulado para el reto', 'Perfil', 'es', '2026-12-06', '2026-09-20');
+INSERT INTO fuentes (id, codigo, es_simulada, tipo_fuente, titulo, url_o_documento, dominio, autor, seccion, idioma, fecha_consulta, fecha_dato) VALUES
+(1, 'FU-001', 0, 'oficial_cliente', 'Conociendo a Las Bambas', 'https://www.lasbambas.com/seccion-acerca-de-las-bambas-conociendo-a-las-bambas', 'lasbambas.com', 'Las Bambas', 'Acerca de', 'es', '2026-12-06', NULL),
+(2, 'FU-002', 0, 'oficial_cliente', 'Registro para Proveedores', 'https://www.lasbambas.com/proveedores-registro-de-proveedores', 'lasbambas.com', 'Las Bambas', 'Proveedores', 'es', '2026-12-06', NULL),
+(3, 'FU-003', 0, 'oficial_cliente', 'Sobre MMG', 'https://www.lasbambas.com/seccion-acerca-de-las-bambas-sobre-mmg', 'lasbambas.com', 'Las Bambas', 'Acerca de', 'es', '2026-12-06', NULL),
+(4, 'DEMO-F-001', 1, 'oficial_cliente', 'Organigrama simulado del área de Supply Chain (representa una publicación oficial del cliente)', 'https://demo-organigrama.example/las-bambas/supply-chain', 'demo-organigrama.example', 'Simulado para el reto', 'Organigrama', 'es', '2026-12-06', '2026-10-01'),
+(5, 'DEMO-F-002', 1, 'tercero', 'Nota de prensa sectorial simulada (tercero)', 'https://demo-noticias.example/mineria/abastecimiento-sur', 'demo-noticias.example', 'Simulado para el reto', 'Noticias', 'es', '2026-12-06', '2025-06-15'),
+(6, 'DEMO-F-003', 1, 'declaracion_profesional', 'Perfiles profesionales simulados (declaraciones propias)', 'https://demo-perfiles.example/perfiles', 'demo-perfiles.example', 'Simulado para el reto', 'Perfil', 'es', '2026-12-06', '2026-09-20');
+
+-- Fuentes de prueba del Día 4 (Documento 4, §6) · simuladas
+INSERT INTO fuentes (id, codigo, es_simulada, tipo_fuente, titulo, url_o_documento, dominio, autor, seccion, idioma, fecha_consulta, fecha_dato) VALUES
+(7, 'DEMO-F-A', 1, 'oficial_cliente',         'Texto A · Comunicado simulado de la nueva organización de Cadena de Suministro', 'Documento 4, §6 · Texto A (simulado)', 'demo-comunicados.example', 'Simulado para el reto', 'Comunicado', 'es', '2026-12-07', '2026-08-12'),
+(8, 'DEMO-F-B', 1, 'declaracion_profesional', 'Texto B · Perfil profesional simulado',                                    'Documento 4, §6 · Texto B (simulado)', 'demo-perfiles.example',    'Simulado para el reto', 'Perfil',     'es', '2026-12-07', NULL),
+(9, 'DEMO-F-C', 1, 'tercero',                 'Texto C · Aviso simulado de portal de empleo',                             'Documento 4, §6 · Texto C (simulado)', 'demo-empleos.example',     'Simulado para el reto', 'Empleo',     'es', '2026-12-07', '2026-11-03');
 
 -- ---------------------------------------------------------------------
 -- Cargos (10) · SIMULADOS (DEMO-): las páginas oficiales consultadas no

@@ -119,12 +119,12 @@ cabecera('Ficha de expediente', 'p1');
     <?php foreach ($errores as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
 
-<form method="post" class="ficha" novalidate id="form-exp">
+<form method="post" class="ficha" novalidate id="form-exp" data-validar>
   <input type="hidden" name="id" value="<?= (int)$id ?>">
   <h2><?= $id ? 'Editar expediente #' . (int)$id : 'Nuevo expediente' ?></h2>
   <div class="grid2">
     <label>Organización objetivo *
-      <select name="organizacion_id" required>
+      <select name="organizacion_id" required data-msg="Elige la organización objetivo.">
         <option value="">— elige —</option>
         <?php foreach ($orgs as $o): ?>
           <option value="<?= (int)$o['id'] ?>" <?= (string)$o['id'] === $datos['organizacion_id'] ? 'selected' : '' ?>>
@@ -178,15 +178,4 @@ cabecera('Ficha de expediente', 'p1');
 </table>
 <?php endif; ?>
 
-<script>
-// Validación en el formulario (la base de datos la exige además).
-document.getElementById('form-exp').addEventListener('submit', function (ev) {
-  var faltan = [];
-  this.querySelectorAll('[required]').forEach(function (el) {
-    el.classList.remove('invalido');
-    if (!el.value.trim()) { faltan.push(el.closest('label').firstChild.textContent.trim()); el.classList.add('invalido'); }
-  });
-  if (faltan.length) { ev.preventDefault(); alert('Faltan campos obligatorios: ' + faltan.join(', ')); }
-});
-</script>
 <?php pie();

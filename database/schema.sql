@@ -1,7 +1,7 @@
 -- =====================================================================
 -- PREVERIX PMV · database/schema.sql · Día 3
 -- MySQL / MariaDB (XAMPP) · InnoDB · utf8mb4
--- Nueve entidades del diseño (design.md §2):
+-- Nueve entidades del diseño (design.md §2) + extracciones y descartes (Día 4, E12–E13):
 --   organizaciones, expedientes, celdas_matriz, cargos, personas,
 --   vinculos, fuentes, afirmaciones, acciones
 -- Los invariantes INV-1..INV-6 e INV-8 se hacen cumplir AQUÍ, en la base.
@@ -141,6 +141,7 @@ CREATE TABLE fuentes (
   id              INT AUTO_INCREMENT PRIMARY KEY,
   codigo          VARCHAR(30)  NOT NULL UNIQUE,
   es_simulada     TINYINT(1)   NOT NULL,
+  tipo_fuente     ENUM('oficial_cliente','declaracion_profesional','tercero') NOT NULL,  -- E11 · VR-4
   titulo          VARCHAR(255) NOT NULL,
   url_o_documento VARCHAR(500) NOT NULL,
   dominio         VARCHAR(255) NOT NULL,
@@ -152,6 +153,28 @@ CREATE TABLE fuentes (
   CONSTRAINT chk_fuente_demo CHECK (                       -- INV-8
     (es_simulada = 1 AND codigo LIKE 'DEMO-%') OR (es_simulada = 0 AND codigo NOT LIKE 'DEMO-%')),
   CONSTRAINT chk_fuente_fechas CHECK (fecha_dato IS NULL OR fecha_dato <= fecha_consulta)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 7b. EXTRACCIONES (Día 4 · E12): cada ejecución del extractor
+-- ---------------------------------------------------------------------
+CREATE TABLE extracciones (
+  id                       INT AUTO_INCREMENT PRIMARY KEY,
+  fuente_id                INT NOT NULL,
+  prompt_version           VARCHAR(50)  NOT NULL,
+  proveedor                VARCHAR(30)  NOT NULL,
+  modelo                   VARCHAR(80)  NOT NULL,
+  texto                    LONGTEXT     NOT NULL,
+  respuesta_json           LONGTEXT     NULL,
+  intentos                 TINYINT      NOT NULL DEFAULT 1,
+  estado                   ENUM('completada','rechazada_esquema','error_api') NOT NULL,
+  propuestas               INT NOT NULL DEFAULT 0,
+  aceptadas                INT NOT NULL DEFAULT 0,
+  descartadas              INT NOT NULL DEFAULT 0,
+  instrucciones_detectadas TEXT NULL,
+  error                    VARCHAR(500) NULL,
+  creado_en                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ext_fuente FOREIGN KEY (fuente_id) REFERENCES fuentes(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
@@ -167,9 +190,12 @@ CREATE TABLE afirmaciones (
   fuente_id           INT NOT NULL,                       -- INV-1
   sujeto_tipo         ENUM('organizacion','cargo','persona','vinculo') NOT NULL,
   sujeto_id           INT NOT NULL,
+  sujeto_texto        VARCHAR(255) NULL,                               -- E14
   atributo            VARCHAR(100) NOT NULL,
   valor               TEXT NOT NULL,
   texto_literal       TEXT NOT NULL,
+  idioma              ENUM('es','en') NULL,                            -- E14 · INV-2
+  traduccion_es       VARCHAR(255) NULL,                               -- E14 · INV-2
   estado_evidencia    ENUM('Confirmado por el cliente',
                            'Declarado por el profesional',
                            'Corroborado por fuentes independientes',
@@ -181,18 +207,37 @@ CREATE TABLE afirmaciones (
                            'Vigencia pendiente',
                            'Histórico') NOT NULL,                        -- INV-5
   validacion_usuario  ENUM('sin_validar','validado') NOT NULL DEFAULT 'sin_validar',
+  es_inferencia       TINYINT(1) NOT NULL DEFAULT 0,                   -- E14 · VR-3
   version             INT NOT NULL DEFAULT 1,                          -- INV-6
   version_anterior_id INT NULL,                                        -- INV-6
   es_historico        TINYINT(1) NOT NULL DEFAULT 0,                   -- INV-6
+  extraccion_id       INT NULL,                                        -- E14
   creado_en           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_af_fuente FOREIGN KEY (fuente_id) REFERENCES fuentes(id) ON DELETE RESTRICT,  -- INV-1
   CONSTRAINT fk_af_prev   FOREIGN KEY (version_anterior_id) REFERENCES afirmaciones(id),      -- INV-6
+  CONSTRAINT fk_af_extraccion FOREIGN KEY (extraccion_id) REFERENCES extracciones(id),
   CONSTRAINT uq_af_version UNIQUE (codigo, version),
   CONSTRAINT uq_af_prev    UNIQUE (version_anterior_id),     -- una versión solo tiene una sucesora
   CONSTRAINT chk_af_version CHECK (                           -- INV-6
     (version = 1 AND version_anterior_id IS NULL) OR (version > 1 AND version_anterior_id IS NOT NULL)),
   CONSTRAINT chk_af_historico CHECK (es_historico = 0 OR vigencia = 'Histórico'),
   CONSTRAINT chk_af_textos CHECK (CHAR_LENGTH(TRIM(valor)) > 0 AND CHAR_LENGTH(TRIM(atributo)) > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 8b. DESCARTES (Día 4 · E13 · VR-8): afirmaciones rechazadas con su regla
+-- ---------------------------------------------------------------------
+CREATE TABLE descartes (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  extraccion_id    INT NOT NULL,
+  fuente_id        INT NOT NULL,
+  regla            VARCHAR(20)  NOT NULL,
+  motivo           VARCHAR(500) NOT NULL,
+  afirmacion_json  TEXT NULL,
+  creado_en        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_desc_ext    FOREIGN KEY (extraccion_id) REFERENCES extracciones(id),
+  CONSTRAINT fk_desc_fuente FOREIGN KEY (fuente_id)     REFERENCES fuentes(id),
+  CONSTRAINT chk_desc_regla CHECK (regla IN ('VR-1','VR-2','VR-3','VR-4','VR-5','VR-6','VR-7','REGLA-DATOS'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
@@ -290,6 +335,9 @@ BEGIN
   IF NOT (NEW.valor <=> OLD.valor) OR NOT (NEW.atributo <=> OLD.atributo)
      OR NOT (NEW.texto_literal <=> OLD.texto_literal) OR NOT (NEW.fuente_id <=> OLD.fuente_id)
      OR NOT (NEW.sujeto_tipo <=> OLD.sujeto_tipo) OR NOT (NEW.sujeto_id <=> OLD.sujeto_id)
+     OR NOT (NEW.sujeto_texto <=> OLD.sujeto_texto) OR NOT (NEW.idioma <=> OLD.idioma)
+     OR NOT (NEW.traduccion_es <=> OLD.traduccion_es) OR NOT (NEW.es_inferencia <=> OLD.es_inferencia)
+     OR NOT (NEW.extraccion_id <=> OLD.extraccion_id)
      OR NOT (NEW.codigo <=> OLD.codigo) OR NOT (NEW.version <=> OLD.version)
      OR NOT (NEW.version_anterior_id <=> OLD.version_anterior_id) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'INV-6: una afirmación no se actualiza; inserte una versión nueva';

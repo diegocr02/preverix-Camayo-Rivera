@@ -83,3 +83,37 @@ blockquote { margin: .3rem 0 .5rem; padding: .3rem .7rem; border-left: 3px solid
 .historial { margin-top: .6rem; } .historial summary { cursor: pointer; font-weight: 600; }
 .historial tr.hist td { color: var(--muted); background: #f6f6f6; } .historial tr.actual td { background: #f0fdf4; }
 @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* Validación dinámica de formularios (js/validacion.js) */
+.msg-campo { display: flex; align-items: center; gap: .3rem; color: var(--confl); font-size: .8rem; font-weight: 600;
+  animation: aparecer .18s ease-out; }
+.msg-campo::before { content: "!"; display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%;
+  background: var(--confl); color: #fff; font-size: .7rem; flex: none; }
+.msg-campo.saliendo { opacity: 0; transform: translateY(-3px); transition: opacity .18s, transform .18s; }
+input, select, textarea { transition: border-color .2s, box-shadow .2s; }
+.resumen-faltan { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin: -.2rem 0 1rem;
+  padding: .6rem .9rem; border-radius: 8px; background: #fef3f2; border: 1px solid #f4b4ae; border-left: 4px solid var(--confl);
+  color: #7a271a; animation: aparecer .2s ease-out; }
+.resumen-faltan.listo { background: #ecfdf3; border-color: #a6e4c1; border-left-color: var(--conf); color: #14532d; }
+.faltan-lista { display: flex; flex-wrap: wrap; gap: .35rem; }
+.falta { font: inherit; font-size: .8rem; cursor: pointer; background: #fff; color: #7a271a; border: 1px solid #f4b4ae;
+  border-radius: 20px; padding: .1rem .65rem; }
+.falta:hover, .falta:focus-visible { background: var(--confl); color: #fff; border-color: var(--confl); outline: none; }
+.sacudir { animation: sacudir .35s ease-in-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes sacudir { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .sacudir, .msg-campo, .resumen-faltan { animation: none; } }
+
+/* ---- Día 4 · P5 Extraer afirmaciones ---- */
+h3 { font-size: 1rem; margin: 1.3rem 0 .5rem; }
+h3 .btn.mini { float: none; margin-left: .5rem; }
+.resultado { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: .4rem 1.2rem 1rem; margin-top: 1.2rem; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7rem; }
+.kpis > div { border: 1px solid var(--linea); border-radius: 8px; padding: .6rem .8rem; font-size: .85rem; color: var(--muted); }
+.kpis span { display: block; font-size: 1.6rem; font-weight: 700; color: var(--tinta); }
+.kpis .ok span { color: var(--conf); } .kpis .no span { color: var(--confl); }
+blockquote.instr { border-left: 3px solid var(--confl); background: #fef3f2; color: #7a271a; font-style: normal; }
+tr.fila-sugerida td { background: #faf7ff; font-style: italic; }
+pre.json { background: #0f172a; color: #e2e8f0; padding: .8rem; border-radius: 8px; overflow: auto; font-size: .78rem; max-height: 360px; }
+details.ficha summary { cursor: pointer; }
+.traduccion { font-size: .88rem; color: var(--muted); }

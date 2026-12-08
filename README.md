@@ -63,6 +63,33 @@ Alternativa sin Apache: `C:\xampp\php\php.exe -S localhost:8085 -t app` y abre h
 
 Para volver a los datos iniciales, importa de nuevo `schema.sql` y `seed.sql`.
 
+## Día 4 · Motor de IA
+
+La IA propone y el código decide: el extractor (Gemini, JSON con esquema) propone afirmaciones y el verificador en código
+(VR-1 a VR-8, sin IA) decide qué entra y con qué estado.
+
+| Archivo | Contenido |
+|---|---|
+| [prompts/extractor_v1.md](prompts/extractor_v1.md) | Prompt del extractor, versionado, con encabezado |
+| [app/inc/ia.php](app/inc/ia.php) | Llamada a Gemini (o Groq como contingencia) con un solo reintento |
+| [app/inc/verificador.php](app/inc/verificador.php) | Las 8 reglas VR, una función por regla |
+| [app/extraer.php](app/extraer.php) | P5 · Extraer afirmaciones: aceptadas con su estado y descartadas con su motivo |
+| [mcp/](mcp/) | Servidor MCP de solo lectura (`buscar_cargos`, `ver_afirmaciones`) |
+| [docs/textos-prueba-dia4.md](docs/textos-prueba-dia4.md) | Textos A, B y C (simulados) |
+| [docs/pruebas-dia4.md](docs/pruebas-dia4.md) · [docs/bitacora-dia4.md](docs/bitacora-dia4.md) | Pruebas E1–E5 y bitácora |
+
+### Instalación del Día 4
+
+1. Base: si ya tienes la base del Día 3, aplica la migración (no borra datos):
+   ```
+   C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < database\migracion_dia4.sql
+   ```
+   En una instalación nueva basta con `schema.sql` y `seed.sql`, que ya la incluyen.
+2. Clave de la IA: copia `.env.example` como `.env` (raíz del repositorio) y completa `GEMINI_API_KEY`.
+   `.env` está en `.gitignore`.
+3. Servidor MCP: sigue [mcp/README.md](mcp/README.md) (usuario `preverix_mcp` con solo SELECT, `mcp/.env` y Visual Studio Code).
+4. Abre **P5 · Extraer afirmaciones**, elige la fuente `DEMO-F-A`, `DEMO-F-B` o `DEMO-F-C` y pega el texto.
+
 ## Stack
 
 PHP y MySQL sobre XAMPP · HTML, CSS y JavaScript sin frameworks · API de Gemini (JSON) · servidor MCP en Python de solo lectura · n8n · diagramas en Mermaid. Las claves de API van en `.env`, que está excluido por `.gitignore`.

@@ -3,7 +3,10 @@
 vendor/
 node_modules/
 __pycache__/
-.vscode/
+.vscode/*
+!.vscode/mcp.json
 
 # Configuración local con credenciales (Día 3)
 app/config.php
+
+# Día 4: claves y credenciales locales (.env y mcp/.env ya están cubiertos por *.env)
