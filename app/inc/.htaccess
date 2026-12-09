@@ -1,0 +1,2 @@
+# PREVERIX · Día 6: los archivos de app/inc/ solo se incluyen desde PHP; nunca se piden por la web.
+Require all denied

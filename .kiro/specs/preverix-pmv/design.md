@@ -462,3 +462,19 @@ reemplazan los contratos de §3.2 (auditor) y §3.3 (agente estratega) y las pan
 | E28 | Pantallas: P6 Auditor y mapa (`auditor.php`), P7 Agente estratega (`agente.php`), P8 Reporte R01 imprimible (`reporte.php`). Endpoints locales `app/api/auditoria.php` (GET) y `app/api/informe.php` (POST), solo desde 127.0.0.1. |
 | E29 | `ver_expediente` no devuelve el texto del campo `acciones.canal` (p. ej. «Vía formal de Las Bambas»): el agente lo copiaba como canal y no consta en ninguna fuente. Los canales salen de las afirmaciones oficiales. |
 | E30 | Servidor MCP + `ver_vacios` (llama a `app/api/auditoria.php`) y `ver_expediente`. Flujo de n8n de 5 nodos (`n8n/flujo_auditoria.json`) sin credenciales en el archivo. |
+
+## 9. Enmiendas del Día 6 · Calidad, seguridad y demostración
+
+No se agrega ninguna función. Las reglas que decidían y a la vez leían o escribían la base se separan en funciones
+propias para probarlas con datos fijos (PHPUnit), y se corrigen los hallazgos de la revisión de seguridad. Detalle en
+`docs/bitacora-dia6.md` y `docs/seguridad.md`.
+
+| # | Cambio |
+|---|---|
+| E31 | Verificador: `vr7_es_duplicado()`, `vr8_descarte()` y `descarte_previo()` sin base de datos; el verificador descarta además toda afirmación con correo o teléfono. |
+| E32 | Auditor: `auditar()` = `datos_auditoria()` (solo SELECT) + `construir_informe()` (regla pura) + `resumen_auditoria()`. |
+| E33 | Plan R01: `validar_plan_r01()` = `catalogo_plan()` (solo SELECT) + `validar_plan_con_catalogo()` (VP-1…VP-12 sin base). |
+| E34 | `detectar_instrucciones_codigo()` reconoce las formas de la batería de ataques (olvidar reglas, «nota del sistema», asignar estados, marcar celdas, revelar el prompt o la clave, órdenes en inglés). |
+| E35 | Usuario de la base `preverix_app` con SELECT, INSERT y UPDATE (sin DELETE ni DDL) para la aplicación; root ya no se usa. |
+| E36 | Errores: `display_errors` apagado y página o JSON genérico; el detalle va al registro del servidor. |
+| E37 | Despliegue: `.htaccess` (solo `app/` es pública), `index.php` en la raíz, `solo_local()` rechaza pedidos reenviados por túnel o proxy, `database/despliegue.sql` para importar en un hosting. |

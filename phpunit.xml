@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PREVERIX · Día 6 · Pruebas del código que decide (sin base de datos ni IA).
+     Ejecutar desde la raíz del repositorio:  php phpunit.phar   (PHPUnit 11 requiere PHP 8.2 o superior) -->
+<phpunit bootstrap="tests/bootstrap.php" colors="true" testdox="true" cacheDirectory=".phpunit.cache">
+  <testsuites>
+    <testsuite name="PREVERIX">
+      <directory>tests</directory>
+    </testsuite>
+  </testsuites>
+</phpunit>

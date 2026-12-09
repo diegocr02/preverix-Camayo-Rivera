@@ -106,6 +106,15 @@ function tarea_correctiva(string $estado, array $celda, array $afs): string
  */
 function auditar(PDO $pdo, int $expedienteId = 1, bool $simularCubierto = false): array
 {
+    return construir_informe(datos_auditoria($pdo, $expedienteId), $expedienteId, $simularCubierto);
+}
+
+/**
+ * Lee de la base las nueve celdas con sus cargos y sus afirmaciones vigentes (solo SELECT).
+ * Cada elemento: la fila de celdas_matriz + 'cargos' + 'afs'.
+ */
+function datos_auditoria(PDO $pdo, int $expedienteId = 1): array
+{
     $sel = function (string $sql, array $p = []) use ($pdo): array {
         $st = $pdo->prepare($sql);
         $st->execute($p);
@@ -114,24 +123,39 @@ function auditar(PDO $pdo, int $expedienteId = 1, bool $simularCubierto = false)
     $celdas = $sel("SELECT * FROM celdas_matriz WHERE expediente_id = ?
                     ORDER BY FIELD(familia,'compras_bienes','procura_proyectos','usuario_tecnico'),
                              FIELD(nivel,'gerencia','jefatura','profesional')", [$expedienteId]);
-    $out = ['expediente_id' => $expedienteId, 'generado_en' => date('c'), 'simulacion' => $simularCubierto,
-            'celdas' => [], 'vacios' => [], 'resumen' => ''];
-
-    foreach ($celdas as $c) {
-        $cargos = $sel('SELECT id, codigo, titulo_original, es_simulado FROM cargos WHERE celda_id = ? ORDER BY codigo', [$c['id']]);
-        $ids = array_map('intval', array_column($cargos, 'id'));
-        $afs = [];
+    foreach ($celdas as &$c) {
+        $c['cargos'] = $sel('SELECT id, codigo, titulo_original, es_simulado FROM cargos WHERE celda_id = ? ORDER BY codigo', [$c['id']]);
+        $ids = array_map('intval', array_column($c['cargos'], 'id'));
+        $c['afs'] = [];
         if ($ids) {
             $in = implode(',', array_fill(0, count($ids), '?'));
             // Afirmaciones vigentes (no históricas) que apuntan a un cargo de la celda:
             // las del propio cargo y las de «vínculo» de las personas que ocupan ese cargo.
-            $afs = $sel("SELECT a.codigo, a.estado_evidencia, a.vigencia FROM afirmaciones a
+            $c['afs'] = $sel("SELECT a.codigo, a.estado_evidencia, a.vigencia FROM afirmaciones a
                           WHERE a.es_historico = 0 AND a.vigencia <> 'Histórico'
                             AND ((a.sujeto_tipo = 'cargo' AND a.sujeto_id IN ($in))
                               OR (a.sujeto_tipo = 'persona' AND a.atributo = 'vinculo'
                                   AND a.sujeto_id IN (SELECT v.persona_id FROM vinculos v WHERE v.cargo_id IN ($in))))
                           ORDER BY a.id", array_merge($ids, $ids));
         }
+    }
+    unset($c);
+    return $celdas;
+}
+
+/**
+ * Arma el informe del auditor a partir de datos ya leídos (Día 6, enmienda E32: separado de la base
+ * para poder probarlo con datos fijos). Con $simularCubierto agrega a cada celda que aplica una
+ * afirmación «Confirmado por el cliente» ficticia: no escribe nada.
+ */
+function construir_informe(array $celdas, int $expedienteId = 1, bool $simularCubierto = false): array
+{
+    $out = ['expediente_id' => $expedienteId, 'generado_en' => date('c'), 'simulacion' => $simularCubierto,
+            'celdas' => [], 'vacios' => [], 'resumen' => ''];
+
+    foreach ($celdas as $c) {
+        $cargos = $c['cargos'] ?? [];
+        $afs = $c['afs'] ?? [];
         $afsEval = $afs;
         if ($simularCubierto && $c['aplicabilidad'] === 'aplica') {
             $afsEval[] = ['codigo' => 'SIMULACIÓN', 'estado_evidencia' => 'Confirmado por el cliente', 'vigencia' => 'Vigente con evidencia'];
@@ -147,7 +171,7 @@ function auditar(PDO $pdo, int $expedienteId = 1, bool $simularCubierto = false)
             'nivel_texto'   => NIVELES[$c['nivel']],
             'aplicabilidad' => $c['aplicabilidad'],
             'prioridad'     => $c['prioridad'],
-            'critica'       => $c['codigo_critico'] !== null,
+            'critica'       => ($c['codigo_critico'] ?? null) !== null,
             'estado'        => $estado,
             'estado_texto'  => ESTADOS_CELDA[$estado],
             'num_cargos'    => count($cargos),
@@ -174,14 +198,19 @@ function auditar(PDO $pdo, int $expedienteId = 1, bool $simularCubierto = false)
     }
 
     // Regla de cierre: nunca «cobertura total».
-    $n = count($out['vacios']);
-    $out['resumen'] = $n === 0
-        ? FRASE_CIERRE
-        : "$n vacío(s) detectado(s) en las celdas revisadas. El auditor solo revisa las fuentes registradas.";
+    $out['resumen'] = resumen_auditoria(count($out['vacios']));
     if ($errores = validar_informe_auditor($out)) {
         throw new RuntimeException('El informe del auditor no cumple su contrato: ' . implode(' ', $errores));
     }
     return $out;
+}
+
+/** Resumen del informe: sin vacíos, la frase de cierre textual; nunca «cobertura total». */
+function resumen_auditoria(int $vacios): string
+{
+    return $vacios === 0
+        ? FRASE_CIERRE
+        : "$vacios vacío(s) detectado(s) en las celdas revisadas. El auditor solo revisa las fuentes registradas.";
 }
 
 /** Validación del contrato (design.md §3.2). */

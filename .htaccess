@@ -1,0 +1,11 @@
+# PREVERIX · Día 6 (S3/S6, enmienda E37): Apache no entrega secretos ni archivos internos.
+# Cubre el caso de XAMPP expuesto con ngrok: solo la carpeta app/ es pública.
+Options -Indexes
+
+# Archivos ocultos (.env, .git, .gitignore…) y configuración local
+<FilesMatch "^\.|^config\.php$|\.(sql|md|phar|xml|json|py|bat|log)$">
+    Require all denied
+</FilesMatch>
+
+# Carpetas que no son la aplicación
+RedirectMatch 403 (^|/)(\.git|\.kiro|\.vscode|database|docs|mcp|n8n|prompts|tests)(/|$)

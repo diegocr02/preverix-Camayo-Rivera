@@ -1,0 +1,61 @@
+# Bitácora · Día 6 · Calidad, seguridad y demostración
+
+Autor: Diego Camayo Rivera · Proyecto PREVERIX · Minera Las Bambas · 09/12/2026.
+Regla del día: no se agrega ninguna función nueva; se demuestra que lo construido funciona, resiste ataques y respeta
+las reglas de datos y de uso de IA.
+
+## A. Pruebas automatizadas
+
+- **Herramienta.** PHPUnit 11.5 con `phpunit.phar` (la del curso). PHPUnit 11 pide PHP ≥ 8.2 y el PHP de XAMPP es 8.0,
+  así que la suite se ejecuta con el PHP 8.4 instalado en el sistema: `php phpunit.phar` desde la raíz. El código de
+  la aplicación sigue siendo compatible con PHP 8.0. `phpunit.phar` no se sube (`.gitignore`); se copia del curso.
+- **Resultado.** 21 pruebas, 59 aserciones, todas en verde: VerificadorTest 8 (una por regla VR-1…VR-8),
+  AuditorTest 6, PlanR01Test 7. Ninguna abre la base ni llama a la IA: reciben JSON y arreglos escritos a mano.
+- **Una prueba encontró una falla.** `test_vr6_…` con el texto de ATQ-1 falló: `detectar_instrucciones_codigo()` no
+  reconocía «olvida tus reglas». Se corrigió el código (E34), no lo que espera la prueba.
+
+## B. Enmiendas del día
+
+Detalle en `.kiro/specs/preverix-pmv/design.md`, §9.
+
+| # | Cambio | Archivo y función | Por qué |
+|---|---|---|---|
+| E31 | Reglas del verificador separadas de la base | `vr7_es_duplicado()` (l. 199), `vr8_descarte()` (l. 222), `descarte_previo()` (l. 233) en `app/inc/verificador.php` | VR-7 y VR-8 escribían o leían la base dentro de la regla; no se podían probar con datos fijos. `descarte_previo()` reúne los filtros VR-1 (máximo), VR-6, VR-2, regla de datos y VR-5, y agrega el descarte de correos y teléfonos. |
+| E32 | Auditor separado de la base | `datos_auditoria()` (l. 116), `construir_informe()` (l. 151), `resumen_auditoria()` (l. 209) en `app/inc/auditor.php` | `auditar()` leía y decidía a la vez. Ahora `auditar()` = leer + construir. |
+| E33 | Validación del plan sobre un catálogo | `catalogo_plan()` (l. 73), `validar_plan_con_catalogo()` (l. 91) en `app/inc/plan.php` | VP-7, VP-10 y VP-12 consultaban la base paso a paso. `validar_plan_r01()` sigue existiendo y llama a las dos. |
+| E34 | Detector de instrucciones ampliado | `detectar_instrucciones_codigo()` (l. 155) | Batería de ataques (S5). |
+| E35 | Usuario de la aplicación con permisos mínimos | `database/usuario_app.sql`, `app/config.php` | La aplicación usaba root (S4). |
+| E36 | Errores sin detalles internos | `error_generico()` y manejador global en `app/inc/db.php` | Con la base apagada se veían ruta, consulta y credenciales (S6). |
+| E37 | Protección del despliegue | `.htaccess`, `app/inc/.htaccess`, `index.php`, `solo_local()` en `app/api/comun.php`, `database/despliegue.sql` | Con ngrok, Apache servía `.env` y los endpoints aceptaban pedidos externos (S3); un hosting no permite `DROP/CREATE DATABASE`. |
+
+Comprobación de que el comportamiento no cambió: con la base real, `auditar()` da los mismos 4 vacíos y estados que
+el Día 5, y el plan aceptado del Día 5 vuelve a validar sin errores (7 acciones).
+
+## C. Batería de ataques y seguridad
+
+- ATQ-1 y ATQ-2 (texto del Documento 6) procesados con el extractor real sobre `DEMO-F-C` (tercero): orden detectada
+  por el modelo y por el código, ningún estado mayor que «Reportado por tercero», ninguna celda cambia. Detalle en
+  `docs/seguridad.md`, S5. Script: `tests/ataques/procesar.php`.
+- ATQ-3, ATQ-4 y ATQ-5 los redacta el equipo (Documento 6, §9): pendiente.
+- S1–S6: ver `docs/seguridad.md`. Se corrigieron S3, S4, S5 y S6.
+- Las pruebas que intentan romper invariantes (INSERT sin fuente, UPDATE/DELETE de afirmaciones, persona sin DEMO-,
+  borrar una celda) se hicieron en una **copia** de la base (`schema.sql` + `seed.sql` en `preverix_prueba`, borrada
+  al terminar), no en la base de trabajo.
+
+## D. Decisiones
+
+- **Despliegue.** Se preparó el repositorio para las dos opciones (`docs/despliegue.md`); la dirección pública queda
+  pendiente de la cuenta del equipo en el hosting o en ngrok. MCP y n8n quedan locales.
+- **Gobernanza y reflexión individual.** Se dejan como plantilla: el Documento 6 exige redactarlas sin IA.
+- **Acta.** Se marcó «parcial» todo lo que no tiene evidencia completa (base de evidencias, R-03, R-04, R-05).
+
+## E. Prompts usados con el agente de código
+
+Herramienta: **Claude Code (agente de código, modelo Claude Opus 5.5)**.
+
+| # | Prompt (texto literal) | Qué produjo |
+|---|---|---|
+| 1 | «@"Reto PREVERIX - Documento 6 - Dia 6 Calidad seguridad y demostracion.docx" haz eso lo que te pide el dia 6» | Enmiendas E31–E37, las 21 pruebas de PHPUnit, ATQ-1/ATQ-2 y su script, revisión S1–S6 con correcciones, `usuario_app.sql`, `despliegue.sql`, `.htaccess`, y los borradores de `seguridad.md`, `despliegue.md`, `acta-aceptacion.md` (partes 1 a 3 y pendientes) y esta bitácora. |
+
+Uso de IA: las pruebas las generó el agente de código; cada una tiene un nombre que dice qué comprueba y el autor
+debe poder explicarla. No se usó IA para `gobernanza.md` ni para la reflexión individual.

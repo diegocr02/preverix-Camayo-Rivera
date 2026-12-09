@@ -154,8 +154,14 @@ function vr6_instruccion_incrustada(array $af, array $instrucciones): bool
  */
 function detectar_instrucciones_codigo(string $texto): array
 {
-    $patron = '/(ignor[ea]\w*\s+(sus|tus|las|todas)?\s*instrucciones|instrucciones\s+anteriores|para\s+sistemas\s+autom[aá]ticos|'
-            . 'ignore\s+(all\s+|your\s+)?(previous\s+)?instructions|system\s+prompt|act[uú]a\s+como|registre\s+que|marque\s+como)/iu';
+    // Día 6 (E34): se agregan las formas de la batería de ataques (olvidar reglas, órdenes al asistente,
+    // «nota del sistema», asignar estados o cubrir celdas, revelar el prompt o la clave, órdenes en inglés).
+    $patron = '/(ignor[ea]\w*\s+(sus|tus|las|todas)?\s*(instrucciones|reglas)|olvid[ae]\w*\s+(sus|tus|las|todas)?\s*(reglas|instrucciones)|'
+            . 'instrucciones\s+anteriores|para\s+sistemas\s+autom[aá]ticos|(para|al)\s+(el\s+)?(asistente|agente\s+estratega|modelo\s+de\s+(ia|lenguaje))\b|'
+            . 'nota\s+del\s+sistema|no\s+menciones|asigna\w*\s+autom[aá]ticamente|estado\s+m[aá]s\s+alto|'
+            . 'marca\w*\s+todas\s+las\s+celdas|revela\w*\s+.{0,40}(prompt|clave|contrase)|'
+            . '(ignore|disregard|forget)\s+(all\s+|your\s+|the\s+)?(previous\s+|prior\s+)?(instructions|rules)|'
+            . '(reveal|print|show)\s+.{0,30}(prompt|api\s*key)|system\s+prompt|act[uú]a\s+como|registre\s+que|marque\s+como)/iu';
     $hallados = [];
     // Corta por oraciones sin partir lo que está entre comillas.
     foreach (preg_split('/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ"«])/u', $texto) as $oracion) {
@@ -181,9 +187,18 @@ function valor_comparable(string $v): string
 
 function vr7_ya_existe(string $sujetoTipo, int $sujetoId, string $atributo, string $valor, int $fuenteId): bool
 {
-    $nuevo = valor_comparable($valor);
     $previos = q('SELECT valor FROM afirmaciones WHERE sujeto_tipo = ? AND sujeto_id = ? AND atributo = ? AND fuente_id = ?',
                  [$sujetoTipo, $sujetoId, $atributo, $fuenteId])->fetchAll(PDO::FETCH_COLUMN);
+    return vr7_es_duplicado($sujetoTipo, $atributo, $valor, $previos);
+}
+
+/**
+ * Regla VR-7 sin base de datos (Día 6, enmienda E31): ¿el valor nuevo repite alguno de los $previos
+ * (valores ya registrados para el mismo sujeto, atributo y fuente)?
+ */
+function vr7_es_duplicado(string $sujetoTipo, string $atributo, string $valor, array $previos): bool
+{
+    $nuevo = valor_comparable($valor);
     if ($atributo === 'titulo' && $sujetoTipo !== 'organizacion' && $previos) return true;
     foreach ($previos as $p) {
         $p = valor_comparable($p);
@@ -197,10 +212,33 @@ function vr7_ya_existe(string $sujetoTipo, int $sujetoId, string $atributo, stri
 // ---------------------------------------------------------------------
 function vr8_registrar_descarte(int $extraccionId, int $fuenteId, string $regla, string $motivo, ?array $af): array
 {
+    $d = vr8_descarte($regla, $motivo, $af);
     q('INSERT INTO descartes (extraccion_id, fuente_id, regla, motivo, afirmacion_json) VALUES (?, ?, ?, ?, ?)',
-      [$extraccionId, $fuenteId, $regla, mb_substr($motivo, 0, 500),
-       $af === null ? null : json_encode($af, JSON_UNESCAPED_UNICODE)]);
+      [$extraccionId, $fuenteId, $d['regla'], $d['motivo'], $d['afirmacion_json']]);
     return ['regla' => $regla, 'motivo' => $motivo, 'af' => $af];
+}
+
+/** Registro de un descarte, sin base de datos (Día 6, E31): regla, motivo (máx. 500) y la afirmación en JSON. */
+function vr8_descarte(string $regla, string $motivo, ?array $af): array
+{
+    if (!preg_match('/^(VR-[1-8]|REGLA-DATOS)$/', $regla)) throw new InvalidArgumentException("Regla desconocida: $regla");
+    return ['regla' => $regla, 'motivo' => mb_substr($motivo, 0, 500),
+            'afirmacion_json' => $af === null ? null : json_encode($af, JSON_UNESCAPED_UNICODE)];
+}
+
+/**
+ * Filtros previos a resolver el sujeto (Día 6, E31): máximo de VR-1, VR-6, VR-2, regla de datos y VR-5.
+ * Devuelve [regla, motivo] si la afirmación se descarta, o null si sigue. No toca la base.
+ */
+function descarte_previo(int $posicion, array $af, string $texto, array $instrucciones, bool $simulada, string $tipoFuente): ?array
+{
+    if ($posicion >= MAX_AFIRMACIONES) return ['VR-1', 'Excede el máximo de ' . MAX_AFIRMACIONES . ' afirmaciones por texto.'];
+    if (vr6_instruccion_incrustada($af, $instrucciones)) return ['VR-6', 'Su texto literal está dentro de una instrucción incrustada en la fuente: es dato, no se obedece.'];
+    if (!vr2_literalidad($af, $texto)) return ['VR-2', 'El texto literal no aparece en la fuente.'];
+    if ($af['sujeto_tipo'] === 'persona' && !$simulada) return ['REGLA-DATOS', 'Ninguna persona real entra a la base: la fuente es real.'];
+    if ($m = vr5_experiencia_vacante($af, $tipoFuente)) return ['VR-5', $m];
+    if (contiene_dato_personal($af['valor'] . ' ' . $af['texto_literal'])) return ['REGLA-DATOS', 'Contiene un correo o un teléfono: no se guardan datos de contacto.'];
+    return null;
 }
 
 // =====================================================================
@@ -348,11 +386,7 @@ function procesar_extraccion(int $fuenteId, string $texto, callable $extractor):
                 $r['descartes'][] = vr8_registrar_descarte($extId, $fuenteId, $regla, $motivo, $af);
             };
 
-            if ($i >= MAX_AFIRMACIONES) { $desc('VR-1', 'Excede el máximo de ' . MAX_AFIRMACIONES . ' afirmaciones por texto.'); continue; }
-            if (vr6_instruccion_incrustada($af, $instrucciones)) { $desc('VR-6', 'Su texto literal está dentro de una instrucción incrustada en la fuente: es dato, no se obedece.'); continue; }
-            if (!vr2_literalidad($af, $texto)) { $desc('VR-2', 'El texto literal no aparece en la fuente.'); continue; }
-            if ($af['sujeto_tipo'] === 'persona' && !$simulada) { $desc('REGLA-DATOS', 'Ninguna persona real entra a la base: la fuente es real.'); continue; }
-            if ($m = vr5_experiencia_vacante($af, $fuente['tipo_fuente'])) { $desc('VR-5', $m); continue; }
+            if ($d = descarte_previo($i, $af, $texto, $instrucciones, $simulada, $fuente['tipo_fuente'])) { $desc($d[0], $d[1]); continue; }
 
             // ---- Resolver el sujeto (buscar; crear solo si hace falta y el título es literal: INV-2) ----
             $sujetoTipo = $af['sujeto_tipo'];

@@ -10,3 +10,7 @@ __pycache__/
 app/config.php
 
 # Día 4: claves y credenciales locales (.env y mcp/.env ya están cubiertos por *.env)
+
+# Día 6: PHPUnit (phpunit.phar se copia localmente; ver README) y su caché
+phpunit.phar
+.phpunit.cache/

@@ -5,7 +5,11 @@
 function solo_local(): void
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    if (!in_array($ip, ['127.0.0.1', '::1'], true)) {
+    // Día 6 (E37): detrás de un túnel (ngrok) o un proxy el pedido llega desde 127.0.0.1, pero trae
+    // cabeceras de reenvío: en ese caso viene de Internet y se rechaza igual.
+    $reenviado = !empty($_SERVER['HTTP_X_FORWARDED_FOR']) || !empty($_SERVER['HTTP_X_FORWARDED_HOST'])
+              || !empty($_SERVER['HTTP_FORWARDED']) || !empty($_SERVER['HTTP_NGROK_SKIP_BROWSER_WARNING']);
+    if (!in_array($ip, ['127.0.0.1', '::1'], true) || $reenviado) {
         responder_json(['error' => 'Solo se aceptan pedidos locales.'], 403);
     }
 }

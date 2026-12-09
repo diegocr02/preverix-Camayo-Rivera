@@ -62,8 +62,35 @@ function es_canal_oficial(string $txt, array $canales): ?string
  */
 function validar_plan_r01(array $plan, PDO $pdo, array $auditoria): array
 {
+    return validar_plan_con_catalogo($plan, catalogo_plan($pdo), $auditoria);
+}
+
+/**
+ * Lee de la base (solo SELECT) lo que la validación necesita consultar (Día 6, enmienda E33):
+ *  afirmaciones: código → versión vigente (estado, sujeto); cargos: código → [id, es_simulado];
+ *  canales: afirmaciones oficiales de canal; codigos: todos los códigos que existen (AF, cargo, persona).
+ */
+function catalogo_plan(PDO $pdo): array
+{
+    $sel = function (string $sql) use ($pdo): array { return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC); };
+    $cat = ['afirmaciones' => [], 'cargos' => [], 'canales' => [], 'codigos' => []];
+    foreach ($sel('SELECT codigo, estado_evidencia, sujeto_tipo, sujeto_id FROM afirmaciones WHERE es_historico = 0 ORDER BY version') as $a) {
+        $cat['afirmaciones'][strtoupper($a['codigo'])] = $a;
+    }
+    foreach ($sel('SELECT id, codigo, es_simulado FROM cargos') as $c) {
+        $cat['cargos'][strtoupper($c['codigo'])] = ['id' => (int)$c['id'], 'es_simulado' => (bool)$c['es_simulado']];
+    }
+    $cat['canales'] = $sel("SELECT codigo, valor FROM afirmaciones WHERE sujeto_tipo = 'organizacion' AND es_historico = 0 AND atributo LIKE 'canal%'");
+    foreach ($sel('SELECT codigo FROM afirmaciones UNION SELECT codigo FROM cargos UNION SELECT codigo FROM personas') as $r) {
+        $cat['codigos'][strtoupper($r['codigo'])] = true;
+    }
+    return $cat;
+}
+
+/** La validación VP-1…VP-12 sobre un catálogo ya leído: no toca la base, se prueba con datos fijos. */
+function validar_plan_con_catalogo(array $plan, array $cat, array $auditoria): array
+{
     $e = [];
-    $sel = function (string $sql, array $p = []) use ($pdo): array { $st = $pdo->prepare($sql); $st->execute($p); return $st->fetchAll(PDO::FETCH_ASSOC); };
 
     // VP-1 · Forma: exactamente las tres claves obligatorias.
     $claves = array_keys($plan);
@@ -88,7 +115,7 @@ function validar_plan_r01(array $plan, PDO $pdo, array $auditoria): array
         $e[] = 'VP-4: el plan debe tener entre ' . PLAN_MIN_PASOS . ' y ' . PLAN_MAX_PASOS . ' pasos (tiene ' . count($pasos) . ').';
     }
 
-    $canales = $sel("SELECT codigo, valor FROM afirmaciones WHERE sujeto_tipo = 'organizacion' AND es_historico = 0 AND atributo LIKE 'canal%'");
+    $canales = $cat['canales'];
     $acciones = [];
     $textoTotal = [];
     foreach ($pasos as $i => $p) {
@@ -116,9 +143,9 @@ function validar_plan_r01(array $plan, PDO $pdo, array $auditoria): array
         if (!$citas) { $e[] = "VP-7 · paso $n: sin afirmaciones citadas: la recomendación no se muestra."; continue; }
         $afs = [];
         foreach ($citas as $c) {
-            $f = $sel('SELECT codigo, estado_evidencia, sujeto_tipo, sujeto_id FROM afirmaciones WHERE codigo = ? AND es_historico = 0 ORDER BY version DESC LIMIT 1', [$c]);
+            $f = $cat['afirmaciones'][$c] ?? null;
             if (!$f) $e[] = "VP-7 · paso $n: la afirmación citada «{$c}» no existe en la base.";
-            else $afs[] = $f[0];
+            else $afs[] = $f;
         }
         // VP-8 · La confianza sale del estado de evidencia de una afirmación citada.
         if ($afs && !in_array($p['confianza'], array_column($afs, 'estado_evidencia'), true)) {
@@ -133,9 +160,9 @@ function validar_plan_r01(array $plan, PDO $pdo, array $auditoria): array
         $cargoId = null;
         $cargoSim = false;
         if (preg_match('/\b(DEMO-C-\d+|C-\d+)\b/i', (string)$p['cargo_o_canal'], $m)) {
-            $cg = $sel('SELECT id, es_simulado FROM cargos WHERE codigo = ?', [strtoupper($m[1])]);
+            $cg = $cat['cargos'][strtoupper($m[1])] ?? null;
             if (!$cg) $e[] = "VP-10 · paso $n: el cargo «{$m[1]}» no existe en la base.";
-            else { $cargoId = (int)$cg[0]['id']; $cargoSim = (bool)$cg[0]['es_simulado']; }
+            else { $cargoId = $cg['id']; $cargoSim = $cg['es_simulado']; }
             if ($n === 1) $e[] = 'VP-10 · paso 1: debe empezar por el canal oficial de proveedores, no por un cargo.';
         } elseif (!es_canal_oficial((string)$p['cargo_o_canal'], $canales)) {
             $e[] = "VP-10 · paso $n: «{$p['cargo_o_canal']}» no es un cargo registrado ni un canal oficial que conste en la base.";
@@ -159,8 +186,7 @@ function validar_plan_r01(array $plan, PDO $pdo, array $auditoria): array
     }
     preg_match_all('/\b(?:DEMO-)?(?:AF|C|P)-\d+\b/i', implode(' ', $textoTotal), $mm);
     foreach (array_unique(array_map('strtoupper', $mm[0])) as $cod) {
-        $existe = $sel('SELECT 1 FROM afirmaciones WHERE codigo = ? UNION SELECT 1 FROM cargos WHERE codigo = ? UNION SELECT 1 FROM personas WHERE codigo = ?', [$cod, $cod, $cod]);
-        if (!$existe) $e[] = "VP-12: el plan menciona «{$cod}», que no existe en la base.";
+        if (!isset($cat['codigos'][$cod])) $e[] = "VP-12: el plan menciona «{$cod}», que no existe en la base.";
     }
     return [array_values(array_unique($e)), $acciones];
 }

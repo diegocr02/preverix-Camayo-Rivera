@@ -121,6 +121,33 @@ persona lo acepta. **Ruta A:** chat dentro de la aplicación (P7) con *function 
    «Google Gemini(PaLM) Api» con tu propia clave, elígela en el nodo 4 y ejecuta el flujo con Apache encendido.
    El informe aparece al final de P6.
 
+## Día 6 · Calidad, seguridad y demostración (v1.0)
+
+| Archivo | Contenido |
+|---|---|
+| [tests/](tests/) | 21 pruebas de PHPUnit: `VerificadorTest` (VR-1 a VR-8), `AuditorTest`, `PlanR01Test` |
+| [tests/ataques/](tests/ataques/) | Batería de ataques ATQ-1 a ATQ-5 y `procesar.php` |
+| [docs/seguridad.md](docs/seguridad.md) | Revisión S1–S6 con resultado y corrección |
+| [docs/gobernanza.md](docs/gobernanza.md) | Ficha de gobernanza y datos |
+| [docs/despliegue.md](docs/despliegue.md) | Dirección pública, opción elegida y pasos |
+| [docs/acta-aceptacion.md](docs/acta-aceptacion.md) | Acta de aceptación: componentes, invariantes, requisitos del D0 y cierre |
+| [docs/bitacora-dia6.md](docs/bitacora-dia6.md) | Bitácora del día |
+
+### Ejecutar las pruebas
+
+PHPUnit 11 requiere PHP 8.2 o superior (el PHP de XAMPP es 8.0). Copia `phpunit.phar` (PHPUnit 11) en la raíz del
+repositorio y, con un PHP ≥ 8.2 en la terminal:
+```
+php phpunit.phar
+```
+Las pruebas no usan la base de datos ni la API de IA.
+
+### Base de datos con permisos mínimos
+
+La aplicación usa el usuario `preverix_app` (SELECT, INSERT, UPDATE), no root: ejecuta `database/usuario_app.sql`
+(cambiando la clave) y pon ese usuario en `app/config.php`. Para un hosting, importa `database/despliegue.sql`
+en la base que da el panel.
+
 ## Stack
 
 PHP y MySQL sobre XAMPP · HTML, CSS y JavaScript sin frameworks · API de Gemini (JSON) · servidor MCP en Python de solo lectura · n8n · diagramas en Mermaid. Las claves de API van en `.env`, que está excluido por `.gitignore`.
