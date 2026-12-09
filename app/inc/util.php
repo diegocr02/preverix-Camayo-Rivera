@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/db.php';
+date_default_timezone_set('America/Lima');   // hora del Perú (el php.ini de XAMPP trae Europe/Berlin)
 
 const ESTADOS_EVIDENCIA = [
     'Confirmado por el cliente',

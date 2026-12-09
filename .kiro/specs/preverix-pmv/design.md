@@ -442,3 +442,23 @@ reemplaza los contratos de §3.1 (salida del extractor) y la orquestación con n
 | E18 | Servidor MCP con dos herramientas, `buscar_cargos` y `ver_afirmaciones`, y usuario MySQL `preverix_mcp` con solo SELECT. Reemplaza las cuatro herramientas previstas en §1.3. |
 | E19 | Pantalla P5 «Extraer afirmaciones» (`app/extraer.php`). El auditor y el plan R01 pasan a P6 y P7. |
 | E20 | Un cargo creado por el extractor recibe familia y nivel por palabras de su título (`inferir_familia_nivel()`, en código). |
+
+## 8. Enmiendas del Día 5 · Agentes y orquestación
+
+«El auditor no usa IA; el agente lee y propone; el código valida; la persona acepta». Ruta A: el agente estratega vive
+dentro de la aplicación (P7), con *function calling* de Gemini y cuatro herramientas de solo lectura. Estas enmiendas
+reemplazan los contratos de §3.2 (auditor) y §3.3 (agente estratega) y las pantallas P5–P6 de §4. Detalle en
+`docs/bitacora-dia5.md`.
+
+| # | Cambio |
+|---|---|
+| E21 | `celdas_matriz` + `consulta_es`, `consulta_en`: consultas previstas en D0 (sección F) para C1–C3. El auditor las añade a la tarea correctiva. |
+| E22 | Nueva tabla `planes_r01`: cada plan propuesto por el agente (versión del prompt, modelo, JSON, estado `propuesto`/`rechazado`/`aceptado`, errores de la validación). |
+| E23 | Nueva tabla `plan_acciones`: las acciones de un plan aceptado, en estado `pendiente`. Las inserta la aplicación (`aceptar_plan()`), nunca el agente. Confianza = uno de los 7 estados de evidencia (ya no alta/media/baja). |
+| E24 | Nueva tabla `informes` (máximo 1000 caracteres): el resumen que guarda el flujo de n8n, tratado como dato. |
+| E25 | Nueva tabla `agente_mensajes`: pregunta, respuesta y llamadas a herramientas de cada turno del agente (transcripción de las pruebas). |
+| E26 | Auditor en código (`app/inc/auditor.php`, sin IA) con 5 estados de celda: No aplica, Sin evidencia, Solo sugerida, Evidencia parcial, Con evidencia del cliente. Sin vacíos, el resumen es la frase de cierre obligatoria; nunca «cobertura total». Reemplaza §3.2. |
+| E27 | Agente estratega en la aplicación (Ruta A) con 4 herramientas de solo lectura (`buscar_cargos`, `ver_afirmaciones`, `ver_vacios`, `ver_expediente`) sobre el usuario `preverix_mcp` (solo SELECT). Plan de 5 a 8 pasos con `pertinencia` separada de `confianza`, `es_verificacion`, `simulado`, `vacios_que_limitan_el_plan` y la advertencia; validado en código (VP-1 a VP-12) antes de mostrarse. Reemplaza §3.3. |
+| E28 | Pantallas: P6 Auditor y mapa (`auditor.php`), P7 Agente estratega (`agente.php`), P8 Reporte R01 imprimible (`reporte.php`). Endpoints locales `app/api/auditoria.php` (GET) y `app/api/informe.php` (POST), solo desde 127.0.0.1. |
+| E29 | `ver_expediente` no devuelve el texto del campo `acciones.canal` (p. ej. «Vía formal de Las Bambas»): el agente lo copiaba como canal y no consta en ninguna fuente. Los canales salen de las afirmaciones oficiales. |
+| E30 | Servidor MCP + `ver_vacios` (llama a `app/api/auditoria.php`) y `ver_expediente`. Flujo de n8n de 5 nodos (`n8n/flujo_auditoria.json`) sin credenciales en el archivo. |

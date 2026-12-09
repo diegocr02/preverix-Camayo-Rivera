@@ -90,6 +90,37 @@ La IA propone y el código decide: el extractor (Gemini, JSON con esquema) propo
 3. Servidor MCP: sigue [mcp/README.md](mcp/README.md) (usuario `preverix_mcp` con solo SELECT, `mcp/.env` y Visual Studio Code).
 4. Abre **P5 · Extraer afirmaciones**, elige la fuente `DEMO-F-A`, `DEMO-F-B` o `DEMO-F-C` y pega el texto.
 
+## Día 5 · Agentes y orquestación
+
+El auditor no usa IA; el agente estratega lee con herramientas de solo lectura y propone; el código valida el plan; la
+persona lo acepta. **Ruta A:** chat dentro de la aplicación (P7) con *function calling* de Gemini.
+
+| Archivo | Contenido |
+|---|---|
+| [app/inc/auditor.php](app/inc/auditor.php) | Auditor en código: 5 estados de celda, vacíos con motivo y tarea correctiva, frase de cierre |
+| [app/auditor.php](app/auditor.php) | P6 · Auditor y mapa 3×3 por colores; clic en una celda → cargos con enlace a P3 |
+| [prompts/estratega_v3.md](prompts/estratega_v3.md) | Prompt del agente estratega (versiones v1, v2 y v3, con encabezado) |
+| [app/inc/agente.php](app/inc/agente.php) | Las 4 herramientas de solo lectura y el bucle de *function calling* |
+| [app/inc/plan.php](app/inc/plan.php) | Validación del plan R01 en código (VP-1 a VP-12) y `aceptar_plan()` |
+| [app/agente.php](app/agente.php) | P7 · Agente estratega: chat, llamadas a herramientas visibles y botón «Aceptar plan» |
+| [app/reporte.php](app/reporte.php) · [docs/reporte-r01.pdf](docs/reporte-r01.pdf) | P8 · Reporte R01 imprimible y su PDF |
+| [app/api/](app/api/) | `auditoria.php` (GET) e `informe.php` (POST), solo desde localhost |
+| [n8n/flujo_auditoria.json](n8n/flujo_auditoria.json) | Flujo de 5 nodos, sin credenciales |
+| [docs/pruebas-dia5.md](docs/pruebas-dia5.md) · [docs/bitacora-dia5.md](docs/bitacora-dia5.md) | Pruebas A1–A5 y bitácora |
+
+### Instalación del Día 5
+
+1. Base: si ya tienes la base del Día 4, aplica la migración (no borra datos):
+   ```
+   C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < database\migracion_dia5.sql
+   ```
+   En una instalación nueva basta con `schema.sql` y `seed.sql`. Para volver al estado inicial de las pruebas:
+   `database\reiniciar_dia5.sql`.
+2. El agente usa `GEMINI_API_KEY` de `.env` y el usuario de solo lectura de `mcp/.env` (Día 4).
+3. n8n: `npx n8n`, abre http://localhost:5678, importa `n8n/flujo_auditoria.json`, crea una credencial
+   «Google Gemini(PaLM) Api» con tu propia clave, elígela en el nodo 4 y ejecuta el flujo con Apache encendido.
+   El informe aparece al final de P6.
+
 ## Stack
 
 PHP y MySQL sobre XAMPP · HTML, CSS y JavaScript sin frameworks · API de Gemini (JSON) · servidor MCP en Python de solo lectura · n8n · diagramas en Mermaid. Las claves de API van en `.env`, que está excluido por `.gitignore`.

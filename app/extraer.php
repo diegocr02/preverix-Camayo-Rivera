@@ -75,7 +75,6 @@ if ($ver) {
     $aceptadas = q('SELECT * FROM afirmaciones WHERE extraccion_id = ? ORDER BY id', [(int)$ver['id']])->fetchAll();
     $descartes = q('SELECT * FROM descartes WHERE extraccion_id = ? ORDER BY id', [(int)$ver['id']])->fetchAll();
     $instr = json_decode((string)$ver['instrucciones_detectadas'], true) ?: ['modelo' => [], 'codigo' => []];
-    $fuenteSel = (string)$ver['fuente_id'];
 }
 
 function enlace_sujeto(array $a): string

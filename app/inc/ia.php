@@ -144,6 +144,32 @@ function llamar_modelo(string $proveedor, string $modelo, string $prompt, string
 }
 
 /**
+ * Contingencia: si el modelo está saturado o sin cuota (429/500/503, sin respuesta), se prueba con los modelos de
+ * GEMINI_MODELOS_RESPALDO, en orden. Cada modelo de Gemini tiene su propia cuota gratuita.
+ * $modelo queda con el modelo que respondió (se guarda en extracciones.modelo).
+ */
+function llamar_con_respaldo(string $proveedor, string &$modelo, string $prompt, string $texto): string
+{
+    $modelos = [$modelo];
+    if ($proveedor === 'gemini') {
+        $resp = env('GEMINI_MODELOS_RESPALDO', 'gemini-3.1-flash-lite,gemini-flash-lite-latest');
+        foreach (array_filter(array_map('trim', explode(',', $resp))) as $m) if (!in_array($m, $modelos, true)) $modelos[] = $m;
+    }
+    $ultimo = null;
+    foreach ($modelos as $m) {
+        try {
+            $crudo = llamar_modelo($proveedor, $m, $prompt, $texto);
+            $modelo = $m;
+            return $crudo;
+        } catch (RuntimeException $ex) {
+            $ultimo = $ex;
+            if (!preg_match('/HTTP (429|500|503)|No se pudo conectar/', $ex->getMessage())) throw $ex;
+        }
+    }
+    throw $ultimo;
+}
+
+/**
  * Ejecuta el extractor con VR-1: si la respuesta no cumple el esquema se reintenta UNA vez.
  * Devuelve ['json' => array|null, 'crudo' => string, 'intentos' => int, 'errores_esquema' => array,
  *           'proveedor' => ..., 'modelo' => ..., 'prompt_version' => ...]
@@ -158,7 +184,8 @@ function ejecutar_extractor(string $texto): array
             'proveedor' => $proveedor, 'modelo' => $modelo, 'prompt_version' => $version];
     for ($intento = 1; $intento <= 2; $intento++) {          // VR-1: un solo reintento, sin bucles
         $res['intentos'] = $intento;
-        $res['crudo'] = llamar_modelo($proveedor, $modelo, $prompt, $texto);
+        $res['crudo'] = llamar_con_respaldo($proveedor, $modelo, $prompt, $texto);
+        $res['modelo'] = $modelo;                            // el modelo que respondió
         $json = json_decode($res['crudo'], true);
         $errores = is_array($json) ? vr1_validar_esquema($json) : ['La respuesta no es JSON válido.'];
         if (!$errores) {

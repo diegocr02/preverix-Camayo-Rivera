@@ -1,7 +1,8 @@
 -- =====================================================================
 -- PREVERIX PMV · database/schema.sql · Día 3
 -- MySQL / MariaDB (XAMPP) · InnoDB · utf8mb4
--- Nueve entidades del diseño (design.md §2) + extracciones y descartes (Día 4, E12–E13):
+-- Nueve entidades del diseño (design.md §2) + extracciones y descartes (Día 4, E12–E13)
+-- + planes_r01, plan_acciones, informes y agente_mensajes (Día 5, E21–E25):
 --   organizaciones, expedientes, celdas_matriz, cargos, personas,
 --   vinculos, fuentes, afirmaciones, acciones
 -- Los invariantes INV-1..INV-6 e INV-8 se hacen cumplir AQUÍ, en la base.
@@ -69,6 +70,8 @@ CREATE TABLE celdas_matriz (
   estado_investigacion  ENUM('sin_investigar','en_investigacion','con_evidencia','sin_resultados')
                         NOT NULL DEFAULT 'sin_investigar',
   fecha_ultima_consulta DATE NULL,
+  consulta_es           VARCHAR(255) NULL,   -- E21 (Día 5): consulta prevista en D0, la usa el auditor
+  consulta_en           VARCHAR(255) NULL,
   CONSTRAINT fk_celda_exp FOREIGN KEY (expediente_id) REFERENCES expedientes(id),
   CONSTRAINT uq_celda UNIQUE (expediente_id, familia, nivel),
   CONSTRAINT chk_celda_motivo CHECK (aplicabilidad = 'aplica' OR motivo_no_aplica IS NOT NULL),
@@ -263,6 +266,77 @@ CREATE TABLE acciones (
   CONSTRAINT fk_acc_af    FOREIGN KEY (afirmacion_id) REFERENCES afirmaciones(id),
   CONSTRAINT chk_acc_paso CHECK (paso BETWEEN 1 AND 6),
   CONSTRAINT uq_acc_paso UNIQUE (expediente_id, paso)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 10. DÍA 5 · Agentes y orquestación (E22–E25)
+-- ---------------------------------------------------------------------
+-- E22 · Planes R01 propuestos por el agente estratega. El modelo propone; el código valida; la persona acepta.
+CREATE TABLE planes_r01 (
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  expediente_id  INT NOT NULL,
+  prompt_version VARCHAR(50)  NOT NULL,
+  modelo         VARCHAR(80)  NOT NULL,
+  plan_json      LONGTEXT     NOT NULL,
+  estado         ENUM('propuesto','rechazado','aceptado') NOT NULL,
+  errores        TEXT         NULL,              -- motivos del rechazo de la validación en código
+  creado_en      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  aceptado_en    DATETIME     NULL,
+  CONSTRAINT fk_plan_exp FOREIGN KEY (expediente_id) REFERENCES expedientes(id),
+  CONSTRAINT chk_plan_aceptado CHECK (estado <> 'aceptado' OR aceptado_en IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- E23 · Acciones de un plan aceptado (5 a 8 pasos). Las guarda la aplicación, nunca el agente.
+CREATE TABLE plan_acciones (
+  id                   INT AUTO_INCREMENT PRIMARY KEY,
+  plan_id              INT NOT NULL,
+  paso                 TINYINT      NOT NULL,
+  accion               VARCHAR(500) NOT NULL,
+  cargo_o_canal        VARCHAR(255) NOT NULL,
+  cargo_id             INT NULL,
+  pertinencia          ENUM('alta','media','baja') NOT NULL,           -- utilidad del paso para vender FRP
+  confianza            ENUM('Confirmado por el cliente',
+                            'Declarado por el profesional',
+                            'Corroborado por fuentes independientes',
+                            'Reportado por tercero',
+                            'Sugerido por PREVERIX',
+                            'Pendiente o en conflicto',
+                            'Validado por el usuario') NOT NULL,         -- sale del estado de evidencia citado
+  afirmaciones_citadas VARCHAR(500) NOT NULL,                          -- códigos separados por coma
+  es_verificacion      TINYINT(1)   NOT NULL,
+  simulado             TINYINT(1)   NOT NULL,
+  estado               ENUM('pendiente','en_gestion','completado','bloqueado','no_requerido')
+                       NOT NULL DEFAULT 'pendiente',
+  CONSTRAINT fk_pa_plan  FOREIGN KEY (plan_id)  REFERENCES planes_r01(id),
+  CONSTRAINT fk_pa_cargo FOREIGN KEY (cargo_id) REFERENCES cargos(id),
+  CONSTRAINT uq_pa_paso  UNIQUE (plan_id, paso),
+  CONSTRAINT chk_pa_paso CHECK (paso BETWEEN 1 AND 8),
+  CONSTRAINT chk_pa_cita CHECK (CHAR_LENGTH(TRIM(afirmaciones_citadas)) > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- E24 · Informes que guarda el flujo de n8n (texto como DATO, nunca como instrucción; máximo 1000 caracteres).
+CREATE TABLE informes (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  origen    VARCHAR(30)   NOT NULL DEFAULT 'n8n',
+  texto     VARCHAR(1000) NOT NULL,
+  vacios    INT           NULL,
+  creado_en DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_inf_texto CHECK (CHAR_LENGTH(TRIM(texto)) > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- E25 · Conversación con el agente estratega: pregunta, respuesta y llamadas a herramientas (transcripción de A3–A5).
+CREATE TABLE agente_mensajes (
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  sesion         VARCHAR(40)  NOT NULL,
+  pregunta       TEXT         NOT NULL,
+  respuesta      MEDIUMTEXT   NULL,
+  herramientas   MEDIUMTEXT   NULL,            -- JSON: [{nombre, argumentos, resultado}]
+  modelo         VARCHAR(80)  NULL,
+  prompt_version VARCHAR(50)  NULL,
+  plan_id        INT NULL,
+  error          VARCHAR(500) NULL,
+  creado_en      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_am_plan FOREIGN KEY (plan_id) REFERENCES planes_r01(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =====================================================================

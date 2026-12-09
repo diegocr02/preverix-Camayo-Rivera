@@ -41,6 +41,13 @@ INSERT INTO celdas_matriz (id, expediente_id, familia, nivel, codigo_critico, ap
 (7, 1, 'usuario_tecnico',   'gerencia',    NULL, 'no_aplica', 'No especifica material: decide la jefatura de mantenimiento', NULL, 'estandar', 'sin_investigar', NULL),
 (8, 1, 'usuario_tecnico',   'jefatura',    'C3', 'aplica',    NULL, 'alta',  'ampliada', 'con_evidencia',    '2026-12-06'),
 (9, 1, 'usuario_tecnico',   'profesional', NULL, 'aplica',    NULL, 'baja',  'estandar', 'en_investigacion', '2026-12-06');
+-- E21 (Día 5): consultas previstas de D0 para las celdas críticas
+UPDATE celdas_matriz SET consulta_es = '"Las Bambas" jefe de abastecimiento',
+                         consulta_en = '"Las Bambas" supply head'                      WHERE codigo_critico = 'C1';
+UPDATE celdas_matriz SET consulta_es = '"Las Bambas" comprador materiales',
+                         consulta_en = '"Las Bambas" materials buyer'                  WHERE codigo_critico = 'C2';
+UPDATE celdas_matriz SET consulta_es = '"Las Bambas" superintendente mantenimiento planta',
+                         consulta_en = '"Las Bambas" plant maintenance superintendent' WHERE codigo_critico = 'C3';
 
 -- ---------------------------------------------------------------------
 -- Fuentes (6) · 3 oficiales REALES + 3 SIMULADAS (DEMO-)

@@ -117,3 +117,45 @@ tr.fila-sugerida td { background: #faf7ff; font-style: italic; }
 pre.json { background: #0f172a; color: #e2e8f0; padding: .8rem; border-radius: 8px; overflow: auto; font-size: .78rem; max-height: 360px; }
 details.ficha summary { cursor: pointer; }
 .traduccion { font-size: .88rem; color: var(--muted); }
+
+/* ---- Día 5 · P6 auditor y mapa, P7 agente, P8 reporte ---- */
+.cierre { padding: .7rem 1rem; border-radius: 8px; border: 1px solid var(--linea); background: #fff; margin: .8rem 0; }
+.cierre.sin-vacios { border-color: var(--conf); background: var(--conf-bg); }
+.cierre.con-vacios { border-color: #e0b04a; background: #fff8e6; }
+table.mapa th, table.mapa td { text-align: center; vertical-align: middle; }
+table.mapa tbody th { text-align: left; width: 22%; }
+table.mapa td.celda { padding: 0; }
+table.mapa td.celda a { display: block; padding: .7rem .5rem; color: inherit; text-decoration: none; min-height: 92px; }
+table.mapa td.celda a:hover { outline: 2px solid var(--verde); outline-offset: -2px; }
+table.mapa td.sel { outline: 3px solid var(--tinta); outline-offset: -3px; }
+table.mapa .cod { display: block; font-weight: 700; font-size: .85rem; }
+table.mapa .est { display: block; font-size: 1rem; font-weight: 600; margin: .15rem 0; }
+table.mapa .num { display: block; font-size: .78rem; opacity: .85; }
+.cel-no_aplica { background: #eceff1; color: #5f6f6f; }
+.cel-sin_evidencia { background: #fde2e1; color: #8c1d18; }
+.cel-solo_sugerida { background: #efe7fd; color: #5b21b6; }
+.cel-evidencia_parcial { background: #fff1cc; color: #7a4d00; }
+.cel-con_evidencia_cliente { background: #dcf3e6; color: #12603a; }
+.leyenda .ley { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .8rem; margin-right: .3rem; }
+td.pre { white-space: pre-wrap; }
+.chat { display: flex; flex-direction: column; gap: .8rem; margin: 1rem 0; }
+.msg { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: .7rem 1rem; }
+.msg.usuario { align-self: flex-end; background: #e8f1ef; max-width: 80%; }
+.msg.agente { max-width: 100%; }
+.msg .quien { font-size: .75rem; color: var(--muted); margin-bottom: .2rem; }
+.msg .texto { white-space: pre-wrap; }
+details.tool { background: #f4f6fb; border: 1px solid #d6dcef; border-radius: 8px; padding: .35rem .7rem; margin: .3rem 0; font-size: .85rem; }
+details.tool summary { cursor: pointer; font-weight: 600; color: #3949ab; }
+details.tool pre { max-height: 260px; overflow: auto; font-size: .75rem; background: #fff; padding: .5rem; border-radius: 6px; }
+.plan-ok { border: 2px solid var(--conf); }
+.plan-rech { border: 2px solid var(--confl); }
+.sugerencias { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .8rem; }
+.advertencia { font-weight: 600; color: #7a4d00; background: #fff8e6; border: 1px solid #e0b04a; padding: .5rem .8rem; border-radius: 6px; }
+@media print {
+  header.top, footer, .no-print, .barra { display: none !important; }
+  body { background: #fff; font-size: 11px; }
+  main { max-width: none; padding: 0; }
+  table { page-break-inside: auto; } tr { page-break-inside: avoid; }
+  .cel-no_aplica, .cel-sin_evidencia, .cel-solo_sugerida, .cel-evidencia_parcial, .cel-con_evidencia_cliente, .badge, .simulado
+    { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
