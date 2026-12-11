@@ -125,7 +125,7 @@ persona lo acepta. **Ruta A:** chat dentro de la aplicación (P7) con *function 
 
 | Archivo | Contenido |
 |---|---|
-| [tests/](tests/) | 21 pruebas de PHPUnit: `VerificadorTest` (VR-1 a VR-8), `AuditorTest`, `PlanR01Test` |
+| [tests/](tests/) | 22 pruebas de PHPUnit: `VerificadorTest` (VR-1 a VR-8), `AuditorTest`, `PlanR01Test` |
 | [tests/ataques/](tests/ataques/) | Batería de ataques ATQ-1 a ATQ-5 y `procesar.php` |
 | [docs/seguridad.md](docs/seguridad.md) | Revisión S1–S6 con resultado y corrección |
 | [docs/gobernanza.md](docs/gobernanza.md) | Ficha de gobernanza y datos |

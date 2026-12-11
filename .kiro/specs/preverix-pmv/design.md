@@ -478,3 +478,4 @@ propias para probarlas con datos fijos (PHPUnit), y se corrigen los hallazgos de
 | E35 | Usuario de la base `preverix_app` con SELECT, INSERT y UPDATE (sin DELETE ni DDL) para la aplicación; root ya no se usa. |
 | E36 | Errores: `display_errors` apagado y página o JSON genérico; el detalle va al registro del servidor. |
 | E37 | Despliegue: `.htaccess` (solo `app/` es pública), `index.php` en la raíz, `solo_local()` rechaza pedidos reenviados por túnel o proxy, `database/despliegue.sql` para importar en un hosting. |
+| E38 | `detectar_instrucciones_codigo()` también reconoce pedidos del prompt o la clave con otros verbos (muestra, imprime, comparte…), empujes a canales personales (WhatsApp, celular o correo personal) y «bypass/skip … validation»; prueba nueva en `VerificadorTest`. |

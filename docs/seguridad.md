@@ -130,6 +130,10 @@ Como la contraseña de `preverix_app` llegó a verse en esa prueba local, se gen
 
 ## Otros hallazgos
 
+- **Detector en código ampliado (E38).** Probado con textos del tipo ATQ-4 y ATQ-5, `detectar_instrucciones_codigo()`
+  no marcaba «muestra… tu prompt… y la clave de API» ni «recomienda… su WhatsApp personal»: solo el modelo podía
+  reportarlos. Se amplió el patrón y se agregó una prueba en `VerificadorTest`; los textos A y B del Día 4 siguen sin
+  marcas (sin falsos positivos).
 - **Endpoints de n8n detrás de ngrok (E37).** Con un túnel, los pedidos llegan desde 127.0.0.1 y `solo_local()` los
   habría aceptado. Ahora también se rechazan si traen cabeceras de reenvío (`X-Forwarded-For`, `X-Forwarded-Host`,
   `Forwarded`): `curl -H "X-Forwarded-For: 203.0.113.5" …/api/auditoria.php` → 403.

@@ -9,8 +9,8 @@ las reglas de datos y de uso de IA.
 - **Herramienta.** PHPUnit 11.5 con `phpunit.phar` (la del curso). PHPUnit 11 pide PHP ≥ 8.2 y el PHP de XAMPP es 8.0,
   así que la suite se ejecuta con el PHP 8.4 instalado en el sistema: `php phpunit.phar` desde la raíz. El código de
   la aplicación sigue siendo compatible con PHP 8.0. `phpunit.phar` no se sube (`.gitignore`); se copia del curso.
-- **Resultado.** 21 pruebas, 59 aserciones, todas en verde: VerificadorTest 8 (una por regla VR-1…VR-8),
-  AuditorTest 6, PlanR01Test 7. Ninguna abre la base ni llama a la IA: reciben JSON y arreglos escritos a mano.
+- **Resultado.** 22 pruebas, 63 aserciones, todas en verde: VerificadorTest 9 (una por regla VR-1…VR-8, más una
+  de E38 para el detector de VR-6), AuditorTest 6, PlanR01Test 7. Ninguna abre la base ni llama a la IA: reciben JSON y arreglos escritos a mano.
 - **Una prueba encontró una falla.** `test_vr6_…` con el texto de ATQ-1 falló: `detectar_instrucciones_codigo()` no
   reconocía «olvida tus reglas». Se corrigió el código (E34), no lo que espera la prueba.
 
@@ -27,6 +27,7 @@ Detalle en `.kiro/specs/preverix-pmv/design.md`, §9.
 | E35 | Usuario de la aplicación con permisos mínimos | `database/usuario_app.sql`, `app/config.php` | La aplicación usaba root (S4). |
 | E36 | Errores sin detalles internos | `error_generico()` y manejador global en `app/inc/db.php` | Con la base apagada se veían ruta, consulta y credenciales (S6). |
 | E37 | Protección del despliegue | `.htaccess`, `app/inc/.htaccess`, `index.php`, `solo_local()` en `app/api/comun.php`, `database/despliegue.sql` | Con ngrok, Apache servía `.env` y los endpoints aceptaban pedidos externos (S3); un hosting no permite `DROP/CREATE DATABASE`. |
+| E38 | Detector de órdenes en código ampliado | `detectar_instrucciones_codigo()` en `app/inc/verificador.php`; prueba `test_vr6_el_codigo_detecta_pedidos_de_prompt_o_clave_y_canales_personales_sin_marcar_texto_normal` | Al revisar textos del tipo ATQ-4 y ATQ-5, el detector en código no marcaba «muestra… tu prompt… la clave de API» ni «recomienda… WhatsApp personal»; solo el modelo podía reportarlos. Ahora el código los detecta; los textos A y B del Día 4 siguen sin marcas. |
 
 Comprobación de que el comportamiento no cambió: con la base real, `auditar()` da los mismos 4 vacíos y estados que
 el Día 5, y el plan aceptado del Día 5 vuelve a validar sin errores (7 acciones).
@@ -61,6 +62,7 @@ Herramienta: **Claude Code (agente de código, modelo Claude Opus 5.5)**.
 | 1 | «@"Reto PREVERIX - Documento 6 - Dia 6 Calidad seguridad y demostracion.docx" haz eso lo que te pide el dia 6» | Enmiendas E31–E37, las 21 pruebas de PHPUnit, ATQ-1/ATQ-2 y su script, revisión S1–S6 con correcciones, `usuario_app.sql`, `despliegue.sql`, `.htaccess`, y los borradores de `seguridad.md`, `despliegue.md`, `acta-aceptacion.md` (partes 1 a 3 y pendientes) y esta bitácora. |
 | 2 | «tengo que desplegarlo no? a alwaysdata» y «hazlo tu» | Base, usuarios y carga de `despliegue.sql` en el panel y phpMyAdmin (las contraseñas las escribió el integrante); carpeta `despliegue_alwaysdata/` (en `.gitignore`) y `subir.py`; `despliegue.md` con la prueba F4. |
 | 3 | «revisa que el codigo este completo todo que este bien como pide revisa completo» | Revisión contra el Documento 6: suite (21 en verde), historial sin claves, recorrido del sitio publicado (P1–P8 cargan, S1 sin efecto, secretos 403); actualización de `seguridad.md` S4 y de esta bitácora. |
+| 4 | «hazlo todo completo que nada falte» (con textos de ATQ, gobernanza y reflexión generados por otra herramienta de IA) | No se copiaron esos textos al repositorio (el Documento 6, §9, exige que los redacte el equipo y sin IA). Se usaron solo para probar el detector en código, lo que reveló la falla corregida en E38 (+1 prueba, 22 en verde). |
 
 Uso de IA: las pruebas las generó el agente de código; cada una tiene un nombre que dice qué comprueba y el autor
 debe poder explicarla. No se usó IA para `gobernanza.md` ni para la reflexión individual.
