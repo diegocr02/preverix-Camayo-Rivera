@@ -64,7 +64,7 @@ de XAMPP solo bloquea `.ht*`).
 **Corrección (E37).** `.htaccess` en la raíz: bloquea archivos ocultos, `config.php`, `.sql`, `.md`, `.phar`, `.json`,
 `.py`, y las carpetas `database`, `docs`, `mcp`, `n8n`, `prompts`, `tests`, `.git`; `app/inc/.htaccess` niega todo.
 Comprobado con Apache: `.env`, `mcp/.env`, `.git/config`, `app/config.php`, `database/seed.sql`, `docs/D0.pdf`,
-`prompts/estratega_v3.md` y `app/inc/db.php` → **403**; `app/directorio.php` y `app/css/estilo.css` → 200.
+`prompts/estratega_v3.md` y `app/inc/db.php` → **403**; `app/directorio.php` y `app/assets/css/estilo.css` → 200 (desde el rediseño; antes `app/css/estilo.css`).
 
 ## S4 · Permisos de la base
 

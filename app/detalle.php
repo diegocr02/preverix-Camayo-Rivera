@@ -11,8 +11,7 @@ if (!$tipo || $id <= 0) {
     $ps = q('SELECT id, codigo, nombre_mostrado, es_simulada FROM personas ORDER BY codigo')->fetchAll();
     cabecera('Detalle con evidencia', 'p3');
     ?>
-    <h1>P3 · Detalle con evidencia</h1>
-    <p class="muted">Elige un cargo, una persona o la organización para ver sus afirmaciones con la fuente, las fechas y el historial de versiones.</p>
+    <?php encabezado('p3', 'P3 · Detalle con evidencia', 'Elige un cargo, una persona o la organización para ver sus afirmaciones con la fuente, las fechas y el historial de versiones.'); ?>
     <div class="grid2">
       <div class="sujeto"><h2>Organización</h2>
         <?php foreach ($org as $o): ?><p><a href="detalle.php?tipo=organizacion&id=<?= (int)$o['id'] ?>"><?= e($o['razon_social']) ?></a> <span class="real">Real</span></p><?php endforeach; ?>
@@ -71,8 +70,8 @@ function bloque_fuente(array $a): string
 
 cabecera('Detalle con evidencia', 'p3');
 ?>
-<p><a href="directorio.php">← Directorio</a></p>
-<h1>P3 · Detalle con evidencia</h1>
+<?php encabezado('p3', 'P3 · Detalle con evidencia'); ?>
+<p class="volver"><a href="directorio.php">← Directorio</a></p>
 
 <section class="sujeto">
 <?php if ($tipo === 'cargo'): ?>

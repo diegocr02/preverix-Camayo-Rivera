@@ -78,7 +78,7 @@ function lista_afirmaciones(array $lista): string
 
 cabecera('Directorio', 'p2');
 ?>
-<h1>P2 · Directorio</h1>
+<?php encabezado('p2', 'P2 · Directorio'); ?>
 
 <?php if ($org): ?>
 <div class="org">

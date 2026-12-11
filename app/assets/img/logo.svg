@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" role="img" aria-label="PREVERIX">
+  <path d="M2 38 L22 8 L34 26 L42 16 L62 38 Z" fill="#7ed3a4"/>
+  <path d="M2 38 L22 8 L30 20 L18 38 Z" fill="#2fb36b"/>
+  <path d="M22 8 L27 15.5 L22 13 L17 15.5 Z" fill="#ffffff" opacity=".9"/>
+  <path d="M42 16 L46 21.5 L42 20 L38 21.5 Z" fill="#ffffff" opacity=".9"/>
+  <path d="M10 38 L28 30 L50 34 L62 38 Z" fill="#159957" opacity=".55"/>
+</svg>

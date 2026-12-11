@@ -13,9 +13,8 @@ $informes = q('SELECT * FROM informes ORDER BY id DESC LIMIT 10')->fetchAll();
 
 cabecera('Auditor y mapa', 'p6');
 ?>
-<h1>P6 · Auditor de vacíos y mapa familia × nivel</h1>
-<p class="muted">El auditor es <strong>código sin IA</strong>: recorre las nueve celdas de la matriz del D0 (sección F),
-cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado con reglas fijas. Nunca declara cobertura total.</p>
+<?php encabezado('p6', 'P6 · Auditor de vacíos y mapa familia × nivel', 'El auditor es <strong>código sin IA</strong>: recorre las nueve celdas de la matriz del D0 (sección F),
+cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado con reglas fijas. Nunca declara cobertura total.'); ?>
 
 <div class="barra">
   <a class="btn" href="auditor.php">Ejecutar el auditor</a>

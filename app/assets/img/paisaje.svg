@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <!-- Paisaje decorativo: cerros y un camión minero (dibujo propio, sin texto) -->
+  <path d="M0 120 C80 96 130 70 190 76 C240 81 270 50 330 44 C390 38 420 70 470 62 C520 54 560 18 600 14 C620 12 632 20 640 26 L640 120 Z" fill="#e3f3ea"/>
+  <path d="M120 120 C200 100 250 92 310 96 C370 100 420 78 480 74 C540 70 590 86 640 80 L640 120 Z" fill="#cfead9"/>
+  <path d="M260 120 C330 110 400 108 460 110 C520 112 580 104 640 100 L640 120 Z" fill="#b7dfc6"/>
+  <g transform="translate(470 58)" fill="#8fcfa8" stroke="#5aa67c" stroke-width="2" stroke-linejoin="round">
+    <path d="M6 22 L14 4 L70 4 L76 22 Z"/>
+    <path d="M76 22 L76 10 L92 10 L100 22 Z"/>
+    <rect x="4" y="22" width="98" height="12" rx="3"/>
+    <rect x="80" y="13" width="9" height="7" fill="#e3f3ea"/>
+  </g>
+  <g transform="translate(470 58)" fill="#e3f3ea" stroke="#5aa67c" stroke-width="3">
+    <circle cx="22" cy="40" r="10"/><circle cx="84" cy="40" r="10"/>
+  </g>
+  <g transform="translate(470 58)" fill="#5aa67c"><circle cx="22" cy="40" r="3.5"/><circle cx="84" cy="40" r="3.5"/></g>
+</svg>

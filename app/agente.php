@@ -119,11 +119,10 @@ function tabla_plan(array $pasos): void
 
 cabecera('Agente estratega', 'p7');
 ?>
-<h1>P7 · Agente estratega R01</h1>
-<p class="muted"><strong>Ruta A:</strong> agente dentro de la aplicación con llamada a funciones de Gemini. Consulta la base con
+<?php encabezado('p7', 'P7 · Agente estratega R01', '<strong>Ruta A:</strong> agente dentro de la aplicación con llamada a funciones de Gemini. Consulta la base con
 cuatro herramientas de <strong>solo lectura</strong> (<code>buscar_cargos</code>, <code>ver_afirmaciones</code>,
 <code>ver_vacios</code>, <code>ver_expediente</code>; usuario de base <code>preverix_mcp</code>, solo SELECT) y propone.
-La persona revisa; si acepta el plan, <strong>la aplicación</strong> guarda las acciones. Prompt: <code>prompts/estratega_v1.md</code>.</p>
+La persona revisa; si acepta el plan, <strong>la aplicación</strong> guarda las acciones. Prompt: <code>prompts/estratega_v1.md</code>.'); ?>
 
 <div class="chat">
 <?php if (!$mensajes): ?><p class="muted">Haz una pregunta sobre el expediente o pide el plan R01.</p><?php endif; ?>

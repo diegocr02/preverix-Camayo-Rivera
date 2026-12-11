@@ -123,7 +123,7 @@ foreach (q('SELECT id, codigo, nombre_mostrado FROM personas ORDER BY codigo')->
 
 cabecera($anterior ? 'Corregir afirmación' : 'Registrar afirmación', 'p4');
 ?>
-<h1>P4 · <?= $anterior ? 'Corregir afirmación <code>' . e($anterior['codigo']) . '</code> (v' . (int)$anterior['version'] . ' → v' . ((int)$anterior['version'] + 1) . ')' : 'Registrar afirmación' ?></h1>
+<?php encabezado('p4', 'P4 · ' . ($anterior ? 'Corregir afirmación <code>' . e($anterior['codigo']) . '</code> (v' . (int)$anterior['version'] . ' → v' . ((int)$anterior['version'] + 1) . ')' : 'Registrar afirmación')); ?>
 
 <?php if ($anterior): ?>
   <div class="aviso info">Una corrección <strong>no sobrescribe</strong>: se crea la versión <?= (int)$anterior['version'] + 1 ?>

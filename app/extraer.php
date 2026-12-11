@@ -91,10 +91,9 @@ function enlace_sujeto(array $a): string
 
 cabecera('Extraer afirmaciones', 'p5');
 ?>
-<h1>P5 · Extraer afirmaciones</h1>
-<p class="muted">La IA <strong>propone</strong> afirmaciones a partir del texto; el <strong>verificador en código</strong>
+<?php encabezado('p5', 'P5 · Extraer afirmaciones', 'La IA <strong>propone</strong> afirmaciones a partir del texto; el <strong>verificador en código</strong>
   (reglas VR-1 a VR-8, sin IA) decide qué entra a la base y con qué estado. El estado de evidencia lo asigna el código
-  según el tipo de fuente, nunca el modelo.</p>
+  según el tipo de fuente, nunca el modelo.'); ?>
 
 <?php if ($errores): ?>
   <div class="aviso error"><strong>No se procesó:</strong><ul>

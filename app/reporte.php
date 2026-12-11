@@ -29,8 +29,7 @@ cabecera('Reporte R01', 'p8');
   <span class="muted">En el diálogo de impresión elige «Guardar como PDF». El ejemplo exportado está en <code>docs/reporte-r01.pdf</code>.</span>
 </div>
 
-<h1>Reporte R01 · «Conseguir mi primera cotización»</h1>
-<p class="muted">PREVERIX · Generado el <?= e(date('d/m/Y H:i')) ?> · Los registros con código DEMO- son simulados.</p>
+<?php encabezado('p8', 'Reporte R01 · «Conseguir mi primera cotización»', 'PREVERIX · Generado el ' . e(date('d/m/Y H:i')) . ' · Los registros con código DEMO- son simulados.'); ?>
 
 <h2>1. Ficha del expediente</h2>
 <table>

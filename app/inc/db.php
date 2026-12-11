@@ -18,7 +18,7 @@ function error_generico(int $codigo, string $mensaje): void
         echo json_encode(['ok' => false, 'error' => $mensaje], JSON_UNESCAPED_UNICODE);
     } else {
         echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>PREVERIX · Error</title>'
-           . '<link rel="stylesheet" href="css/estilo.css"></head><body><main style="max-width:40rem;margin:3rem auto">'
+           . '<link rel="stylesheet" href="assets/css/estilo.css"></head><body><main style="max-width:40rem;margin:3rem auto">'
            . '<h1>PREVERIX</h1><p class="flash error">' . htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') . '</p>'
            . '<p><a href="index.php">Volver al inicio</a></p></main></body></html>';
     }
