@@ -79,7 +79,11 @@ Comprobado con Apache: `.env`, `mcp/.env`, `.git/config`, `app/config.php`, `dat
 **Corrección (E35).** Nuevo usuario `preverix_app` (`database/usuario_app.sql`) con `SELECT, INSERT, UPDATE` sobre
 `preverix.*`: sin DELETE, DROP, ALTER ni GRANT. `app/config.php` lo usa. Comprobado: todas las pantallas responden
 200, P4 registra afirmaciones, y `DELETE FROM informes` y `DROP TABLE informes` con ese usuario dan **1142**.
-En el despliegue se usa el usuario del hosting (no root) con los mismos permisos; ver `despliegue.md`.
+**En el despliegue (alwaysdata, `https://preverix.alwaysdata.net`).** La aplicación usa `preverix_app` y el agente
+`preverix_mcp` con permiso *read-only*; ninguno es root ni el usuario de la cuenta. El panel de alwaysdata solo ofrece
+*full access / read-only / no access* por base, así que `preverix_app` queda con *full access*: es una diferencia
+declarada con XAMPP. Controles que siguen activos: la aplicación no tiene ninguna sentencia DELETE ni DDL, y los
+triggers (INV-6, Regla 3) rechazan borrar celdas y modificar evidencias. Ver `despliegue.md`.
 
 ## S5 · Inyección de instrucciones
 

@@ -9,6 +9,9 @@ puede demostrar queda como **parcial** o **no cumple**.
 Pruebas automatizadas citadas abajo: `php phpunit.phar` → **21 pruebas, 59 aserciones, todas en verde**
 (`tests/VerificadorTest.php`, `tests/AuditorTest.php`, `tests/PlanR01Test.php`).
 
+Versión desplegada: **https://preverix.alwaysdata.net** (hosting alwaysdata, datos DEMO, usuario de base distinto de
+root; prueba F4 en [docs/despliegue.md](despliegue.md)).
+
 ## 1. Componentes
 
 | # | Componente | Estado | Evidencia |

@@ -44,8 +44,11 @@ el Día 5, y el plan aceptado del Día 5 vuelve a validar sin errores (7 accione
 
 ## D. Decisiones
 
-- **Despliegue.** Se preparó el repositorio para las dos opciones (`docs/despliegue.md`); la dirección pública queda
-  pendiente de la cuenta del equipo en el hosting o en ngrok. MCP y n8n quedan locales.
+- **Despliegue.** Opción 1, hosting gratuito alwaysdata: **https://preverix.alwaysdata.net** (09-12-2026). Base
+  `preverix_db` importada desde `database/despliegue.sql`; usuarios `preverix_app` y `preverix_mcp` (read-only), sin
+  root. Las claves no pasan por el repositorio ni por el agente de código: `despliegue_alwaysdata/subir.py` las pide en
+  la terminal, las comprueba contra MySQL y sube por FTPS. Problema: 503 por clave equivocada, diagnosticado con el
+  registro PHP del sitio. MCP y n8n quedan locales. Detalle en `docs/despliegue.md`.
 - **Gobernanza y reflexión individual.** Se dejan como plantilla: el Documento 6 exige redactarlas sin IA.
 - **Acta.** Se marcó «parcial» todo lo que no tiene evidencia completa (base de evidencias, R-03, R-04, R-05).
 
@@ -56,6 +59,8 @@ Herramienta: **Claude Code (agente de código, modelo Claude Opus 5.5)**.
 | # | Prompt (texto literal) | Qué produjo |
 |---|---|---|
 | 1 | «@"Reto PREVERIX - Documento 6 - Dia 6 Calidad seguridad y demostracion.docx" haz eso lo que te pide el dia 6» | Enmiendas E31–E37, las 21 pruebas de PHPUnit, ATQ-1/ATQ-2 y su script, revisión S1–S6 con correcciones, `usuario_app.sql`, `despliegue.sql`, `.htaccess`, y los borradores de `seguridad.md`, `despliegue.md`, `acta-aceptacion.md` (partes 1 a 3 y pendientes) y esta bitácora. |
+| 2 | «tengo que desplegarlo no? a alwaysdata» y «hazlo tu» | Base, usuarios y carga de `despliegue.sql` en el panel y phpMyAdmin (las contraseñas las escribió el integrante); carpeta `despliegue_alwaysdata/` (en `.gitignore`) y `subir.py`; `despliegue.md` con la prueba F4. |
+| 3 | «revisa que el codigo este completo todo que este bien como pide revisa completo» | Revisión contra el Documento 6: suite (21 en verde), historial sin claves, recorrido del sitio publicado (P1–P8 cargan, S1 sin efecto, secretos 403); actualización de `seguridad.md` S4 y de esta bitácora. |
 
 Uso de IA: las pruebas las generó el agente de código; cada una tiene un nombre que dice qué comprueba y el autor
 debe poder explicarla. No se usó IA para `gobernanza.md` ni para la reflexión individual.

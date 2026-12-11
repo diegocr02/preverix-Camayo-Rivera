@@ -14,3 +14,6 @@ app/config.php
 # Día 6: PHPUnit (phpunit.phar se copia localmente; ver README) y su caché
 phpunit.phar
 .phpunit.cache/
+
+# Día 6: carpeta local para subir a alwaysdata (lleva claves)
+despliegue_alwaysdata/
