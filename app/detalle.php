@@ -12,15 +12,45 @@ if (!$tipo || $id <= 0) {
     cabecera('Detalle con evidencia', 'p3');
     ?>
     <?php encabezado('p3', 'P3 · Detalle con evidencia', 'Elige un cargo, una persona o la organización para ver sus afirmaciones con la fuente, las fechas y el historial de versiones.'); ?>
-    <div class="grid2">
-      <div class="sujeto"><h2>Organización</h2>
-        <?php foreach ($org as $o): ?><p><a href="detalle.php?tipo=organizacion&id=<?= (int)$o['id'] ?>"><?= e($o['razon_social']) ?></a> <span class="real">Real</span></p><?php endforeach; ?>
-        <h2>Personas</h2>
-        <?php foreach ($ps as $p): ?><p><a href="detalle.php?tipo=persona&id=<?= (int)$p['id'] ?>"><?= e($p['nombre_mostrado']) ?></a> <code><?= e($p['codigo']) ?></code> <?= etiqueta_simulado((bool)$p['es_simulada']) ?></p><?php endforeach; ?>
+    <?php pasos([
+        ['directorio', 'Elige a quién', 'Una organización, una persona o un cargo.'],
+        ['evidencia', 'Mira cada afirmación', 'Con su estado de evidencia y su vigencia.'],
+        ['documento', 'Revisa la fuente', 'Texto literal, enlace, fecha del dato y de consulta.'],
+        ['capas', 'Sigue el historial', 'Las versiones anteriores se conservan, nunca se borran.'],
+    ]); ?>
+    <div class="p3-indice">
+      <div class="col-sujetos">
+        <section class="tarjeta-base lista-sujetos">
+          <h2 class="lista-titulo"><?= icono('edificio') ?> Organización <span class="cuenta"><?= count($org) ?></span></h2>
+          <?php foreach ($org as $o): ?>
+            <a class="fila-sujeto" href="detalle.php?tipo=organizacion&id=<?= (int)$o['id'] ?>">
+              <span class="avatar av-org"><?= icono('edificio') ?></span>
+              <span class="fs-nombre"><?= e($o['razon_social']) ?></span>
+              <span class="fs-meta"><span class="real">Real</span></span>
+              <span class="fs-ir" aria-hidden="true">›</span></a>
+          <?php endforeach; ?>
+        </section>
+        <section class="tarjeta-base lista-sujetos">
+          <h2 class="lista-titulo"><?= icono('personas') ?> Personas <span class="cuenta"><?= count($ps) ?></span></h2>
+          <?php foreach ($ps as $p): ?>
+            <a class="fila-sujeto" href="detalle.php?tipo=persona&id=<?= (int)$p['id'] ?>">
+              <span class="avatar av-persona"><?= e(iniciales($p['nombre_mostrado'])) ?></span>
+              <span class="fs-nombre"><?= e($p['nombre_mostrado']) ?></span>
+              <span class="fs-meta"><code><?= e($p['codigo']) ?></code> <?= etiqueta_simulado((bool)$p['es_simulada']) ?></span>
+              <span class="fs-ir" aria-hidden="true">›</span></a>
+          <?php endforeach; ?>
+        </section>
       </div>
-      <div class="sujeto"><h2>Cargos</h2>
-        <?php foreach ($cs as $c): ?><p><a href="detalle.php?tipo=cargo&id=<?= (int)$c['id'] ?>"><?= e($c['titulo_original']) ?></a> <small class="idioma"><?= e(strtoupper($c['idioma_titulo'])) ?></small> <code><?= e($c['codigo']) ?></code> <?= etiqueta_simulado((bool)$c['es_simulado']) ?></p><?php endforeach; ?>
-      </div>
+      <section class="tarjeta-base lista-sujetos">
+        <h2 class="lista-titulo"><?= icono('carpeta') ?> Cargos <span class="cuenta"><?= count($cs) ?></span></h2>
+        <?php foreach ($cs as $c): ?>
+          <a class="fila-sujeto" href="detalle.php?tipo=cargo&id=<?= (int)$c['id'] ?>">
+            <span class="avatar av-cargo"><?= e(strtoupper($c['idioma_titulo'])) ?></span>
+            <span class="fs-nombre"><?= e($c['titulo_original']) ?></span>
+            <span class="fs-meta"><code><?= e($c['codigo']) ?></code> <?= etiqueta_simulado((bool)$c['es_simulado']) ?></span>
+            <span class="fs-ir" aria-hidden="true">›</span></a>
+        <?php endforeach; ?>
+      </section>
     </div>
     <?php
     pie();

@@ -24,14 +24,15 @@ function detalle_cita(string $cod): string
 
 cabecera('Reporte R01', 'p8');
 ?>
-<div class="barra no-print">
-  <button class="btn" onclick="window.print()">Imprimir / Guardar como PDF</button>
-  <span class="muted">En el diálogo de impresión elige «Guardar como PDF». El ejemplo exportado está en <code>docs/reporte-r01.pdf</code>.</span>
-</div>
 
 <?php encabezado('p8', 'Reporte R01 · «Conseguir mi primera cotización»', 'PREVERIX · Generado el ' . e(date('d/m/Y H:i')) . ' · Los registros con código DEMO- son simulados.'); ?>
 
-<h2>1. Ficha del expediente</h2>
+<div class="barra no-print">
+  <button class="btn" type="button" onclick="window.print()"><?= icono('imprimir') ?> Imprimir / Guardar como PDF</button>
+  <span class="muted">En el diálogo de impresión elige «Guardar como PDF». El ejemplo exportado está en <code>docs/reporte-r01.pdf</code>.</span>
+</div>
+
+<h2 class="titulo-num"><span>1</span> Ficha del expediente</h2>
 <table>
   <tbody>
     <tr><th>Cliente</th><td><?= e($x['cliente']) ?> (<?= e($x['pais']) ?>) · <?= e($x['sector']) ?></td></tr>
@@ -42,7 +43,8 @@ cabecera('Reporte R01', 'p8');
   </tbody>
 </table>
 
-<h2>2. Mapa familia × nivel (auditor en código)</h2>
+<h2 class="titulo-num"><span>2</span> Mapa familia × nivel (auditor en código)</h2>
+<?php resumen_mapa($inf['celdas'], ESTADOS_CELDA); ?>
 <table class="mapa">
   <thead><tr><th>Familia</th><?php foreach (NIVELES as $nt): ?><th><?= e($nt) ?></th><?php endforeach; ?></tr></thead>
   <tbody>
@@ -57,19 +59,19 @@ cabecera('Reporte R01', 'p8');
   </tbody>
 </table>
 
-<h2>3. Vacíos (<?= count($inf['vacios']) ?>)</h2>
-<p><strong><?= e($inf['resumen']) ?></strong></p>
+<h2 class="titulo-num"><span>3</span> Vacíos <span class="cuenta"><?= count($inf['vacios']) ?></span></h2>
+<div class="cierre <?= $inf['vacios'] ? 'con-vacios' : 'sin-vacios' ?>"><strong><?= e($inf['resumen']) ?></strong></div>
 <?php if ($inf['vacios']): ?>
   <table>
     <thead><tr><th>Celda</th><th>Motivo</th><th>Tarea correctiva</th></tr></thead>
     <tbody><?php foreach ($inf['vacios'] as $v): ?>
-      <tr><td><strong><?= e($v['codigo']) ?></strong><br><small><?= e($v['celda']) ?> · <?= e($v['estado']) ?></small></td>
+      <tr><td><strong><?= e($v['codigo']) ?></strong><br><small><?= e($v['celda']) ?></small><br><?= insignia_celda($v['estado'], ESTADOS_CELDA) ?></td>
           <td><?= e($v['motivo']) ?></td><td><?= e($v['tarea_correctiva']) ?></td></tr>
     <?php endforeach; ?></tbody>
   </table>
 <?php endif; ?>
 
-<h2>4. Plan R01 aceptado</h2>
+<h2 class="titulo-num"><span>4</span> Plan R01 aceptado</h2>
 <?php if (!$plan): ?>
   <p class="muted">Todavía no hay un plan aceptado. Pídelo en P7 · Agente estratega y acéptalo.</p>
 <?php else: ?>

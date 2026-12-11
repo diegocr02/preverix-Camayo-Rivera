@@ -124,8 +124,21 @@ cuatro herramientas de <strong>solo lectura</strong> (<code>buscar_cargos</code>
 <code>ver_vacios</code>, <code>ver_expediente</code>; usuario de base <code>preverix_mcp</code>, solo SELECT) y propone.
 La persona revisa; si acepta el plan, <strong>la aplicación</strong> guarda las acciones. Prompt: <code>prompts/estratega_v1.md</code>.'); ?>
 
+<?php pasos([
+    ['chat', 'Preguntas', 'Escribe una pregunta o usa una sugerencia.'],
+    ['directorio', 'El agente consulta', '4 herramientas de solo lectura sobre la base.'],
+    ['estratega', 'Propone un plan', 'El código lo valida (VP-1 a VP-12).'],
+    ['guardar', 'Tú aceptas', 'Solo entonces la aplicación guarda las acciones.'],
+]); ?>
+
 <div class="chat">
-<?php if (!$mensajes): ?><p class="muted">Haz una pregunta sobre el expediente o pide el plan R01.</p><?php endif; ?>
+<?php if (!$mensajes): ?>
+  <div class="chat-vacio">
+    <span class="avatar-agente" aria-hidden="true"></span>
+    <div><strong>Hola, soy el agente estratega.</strong>
+      <p>Pregúntame sobre el expediente o pídeme el plan R01. Consulto la base solo para leer y te propongo; tú decides.</p></div>
+  </div>
+<?php endif; ?>
 <?php foreach ($mensajes as $k => $m):
     $traza = json_decode((string)$m['herramientas'], true) ?: [];
     $plan = $m['plan_id'] ? q('SELECT * FROM planes_r01 WHERE id = ?', [$m['plan_id']])->fetch() : null; ?>
@@ -171,20 +184,21 @@ La persona revisa; si acepta el plan, <strong>la aplicación</strong> guarda las
   <input type="hidden" name="accion" value="preguntar">
   <label class="ancho">Pregunta al agente
     <textarea name="pregunta" rows="2" required placeholder="Por ejemplo: ¿Por dónde debemos empezar para venderles FRP?"></textarea></label>
-  <div><button class="btn">Preguntar</button> <span id="espera" class="muted" hidden>El agente está consultando la base… (puede tardar unos segundos)</span></div>
+  <div><button class="btn"><?= icono('chat') ?> Preguntar</button> <span id="espera" class="muted" hidden>El agente está consultando la base… (puede tardar unos segundos)</span></div>
 </form>
 <div class="sugerencias no-print">
+  <span class="sug-titulo"><?= icono('rayo') ?> Prueba con:</span>
   <?php foreach (SUGERENCIAS as $s): ?>
     <form method="post" onsubmit="this.querySelector('button').disabled=true;document.getElementById('espera').hidden=false;">
       <input type="hidden" name="accion" value="preguntar"><input type="hidden" name="pregunta" value="<?= e($s) ?>">
       <button class="btn sec mini"><?= e($s) ?></button></form>
   <?php endforeach; ?>
   <form method="post" onsubmit="this.querySelector('button').disabled=true;document.getElementById('espera').hidden=false;">
-    <input type="hidden" name="accion" value="plan"><button class="btn mini">Pedir el plan R01</button></form>
-  <form method="post"><input type="hidden" name="accion" value="nueva"><button class="btn sec mini">Nueva conversación</button></form>
+    <input type="hidden" name="accion" value="plan"><button class="btn mini"><?= icono('estratega') ?> Pedir el plan R01</button></form>
+  <form method="post" class="sug-nueva"><input type="hidden" name="accion" value="nueva"><button class="btn sec mini"><?= icono('mas') ?> Nueva conversación</button></form>
 </div>
 
-<h2>Acciones guardadas del plan aceptado</h2>
+<h2 class="titulo-seccion"><?= icono('guardar') ?> Acciones guardadas del plan aceptado</h2>
 <?php if ($accionesAcept): ?>
   <p class="muted">Plan #<?= (int)$aceptado['id'] ?> aceptado el <?= e(date('d/m/Y H:i', strtotime($aceptado['aceptado_en']))) ?>. Las guardó la aplicación, no el agente.</p>
   <table>
@@ -199,6 +213,6 @@ La persona revisa; si acepta el plan, <strong>la aplicación</strong> guarda las
     </tbody>
   </table>
 <?php else: ?>
-  <p class="muted">Todavía no hay un plan aceptado.</p>
+  <p class="vacio">Todavía no hay un plan aceptado. Pide el plan R01, revísalo y pulsa «Aceptar plan».</p>
 <?php endif; ?>
 <?php pie();

@@ -95,6 +95,13 @@ cabecera('Extraer afirmaciones', 'p5');
   (reglas VR-1 a VR-8, sin IA) decide qué entra a la base y con qué estado. El estado de evidencia lo asigna el código
   según el tipo de fuente, nunca el modelo.'); ?>
 
+<?php pasos([
+    ['documento', 'Fuente registrada', 'INV-1: el texto siempre tiene una fuente con fecha.'],
+    ['extraer', 'La IA propone', 'Lee el texto y sugiere afirmaciones en JSON.'],
+    ['evidencia', 'El código verifica', 'Reglas VR-1 a VR-8, sin IA: acepta o descarta con motivo.'],
+    ['guardar', 'Entra a la base', 'Con el estado que decide el tipo de fuente, nunca el modelo.'],
+]); ?>
+
 <?php if ($errores): ?>
   <div class="aviso error"><strong>No se procesó:</strong><ul>
     <?php foreach ($errores as $er): ?><li><?= e($er) ?></li><?php endforeach; ?></ul></div>
@@ -103,7 +110,7 @@ cabecera('Extraer afirmaciones', 'p5');
 <form method="post" class="ficha" id="form-extraer" novalidate data-validar>
   <input type="hidden" name="accion" value="extraer">
   <div class="grid2">
-    <label class="ancho">1 · Fuente del texto * <small>(INV-1: se registra antes de extraer)</small>
+    <label class="ancho"><span class="num-paso">1</span> Fuente del texto * <small>(INV-1: se registra antes de extraer)</small>
       <select name="fuente_id" required data-msg="INV-1: primero elige o registra la fuente del texto.">
         <option value="">— elige la fuente —</option>
         <?php foreach ($fuentes as $f): ?>
@@ -112,15 +119,15 @@ cabecera('Extraer afirmaciones', 'p5');
             · fecha del dato: <?= $f['fecha_dato'] ? e($f['fecha_dato']) : 'sin fecha' ?><?= $f['es_simulada'] ? ' [Simulada]' : '' ?></option>
         <?php endforeach; ?>
       </select></label>
-    <label class="ancho">2 · Texto de la fuente, pegado tal cual *
+    <label class="ancho"><span class="num-paso">2</span> Texto de la fuente, pegado tal cual *
       <textarea name="texto" rows="7" required data-msg="Pega el texto de la fuente."><?= e($texto) ?></textarea></label>
   </div>
-  <button class="btn" id="btn-extraer">3 · Extraer y verificar</button>
+  <button class="btn" id="btn-extraer"><?= icono('extraer') ?> Extraer y verificar</button>
   <span class="muted" id="espera" hidden>Consultando al modelo y verificando… (puede tardar unos segundos)</span>
 </form>
 
 <details class="ficha">
-  <summary><strong>Registrar una fuente nueva</strong></summary>
+  <summary><?= icono('mas') ?> <strong>Registrar una fuente nueva</strong> <span class="muted">· si el texto viene de una fuente que aún no está en la lista</span></summary>
   <form method="post" novalidate data-validar>
     <input type="hidden" name="accion" value="fuente">
     <div class="grid2">
@@ -200,7 +207,7 @@ cabecera('Extraer afirmaciones', 'p5');
 </section>
 <?php endif; ?>
 
-<h2>Historial de extracciones</h2>
+<h2 class="titulo-seccion"><?= icono('capas') ?> Historial de extracciones</h2>
 <?php if (!$historial): ?><p class="vacio">Todavía no hay extracciones.</p><?php else: ?>
 <table class="dir">
   <thead><tr><th>#</th><th>Fuente</th><th>Fecha</th><th>Prompt · modelo</th><th>Propuestas</th><th>Aceptadas</th><th>Descartadas</th><th>Estado</th></tr></thead>
@@ -211,8 +218,8 @@ cabecera('Extraer afirmaciones', 'p5');
       <td><code><?= e($h['f_codigo']) ?></code></td>
       <td><small><?= e($h['creado_en']) ?></small></td>
       <td><small><?= e($h['prompt_version']) ?> · <?= e($h['modelo']) ?></small></td>
-      <td><?= (int)$h['propuestas'] ?></td><td><?= (int)$h['aceptadas'] ?></td><td><?= (int)$h['descartadas'] ?></td>
-      <td><small><?= e($h['estado']) ?></small></td>
+      <td><span class="cnt"><?= (int)$h['propuestas'] ?></span></td><td><span class="cnt cnt-ok"><?= (int)$h['aceptadas'] ?></span></td><td><span class="cnt cnt-no"><?= (int)$h['descartadas'] ?></span></td>
+      <td><span class="estado-pill est-<?= e($h['estado']) ?>"><?= e($h['estado']) ?></span></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

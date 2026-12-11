@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 150" aria-hidden="true">
+  <!-- Cerros con excavadora: auditar = revisar el terreno antes de cavar (dibujo propio, decorativo) -->
+  <circle cx="90" cy="40" r="18" fill="#fff1c2"/><circle cx="90" cy="40" r="10" fill="#ffe08a"/>
+  <path d="M0 150 L60 90 L120 118 L200 44 L260 100 L320 70 L420 128 L420 150 Z" fill="#dcefe4"/>
+  <path d="M200 44 L214 60 L206 58 L199 63 L192 57 L185 60 Z" fill="#fff"/>
+  <path d="M0 150 L70 124 L150 134 L240 112 L330 130 L420 118 L420 150 Z" fill="#c3e5d1"/>
+  <path d="M40 150 C120 136 200 138 280 142 C340 145 390 136 420 136 L420 150 Z" fill="#a6d9bc"/>
+  <path d="M330 140 q22 -20 46 0 z" fill="#93cfae"/>
+  <g transform="translate(210 70)" stroke="#3e9468" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="0" y="54" width="86" height="14" rx="7" fill="#5fb886"/>
+    <g fill="#e9f7ef" stroke-width="2"><circle cx="10" cy="61" r="4"/><circle cx="76" cy="61" r="4"/><circle cx="43" cy="61" r="4"/></g>
+    <path d="M8 54 L8 32 L50 32 L56 54 Z" fill="#7fcf9f"/>
+    <path d="M30 32 L30 12 L52 12 L58 32 Z" fill="#b8e6c9"/>
+    <rect x="35" y="16" width="14" height="11" rx="1.5" fill="#e9f7ef"/>
+    <path d="M56 38 L96 6 L126 26" fill="none" stroke="#3e9468" stroke-width="9"/>
+    <path d="M56 38 L96 6 L126 26" fill="none" stroke="#7fcf9f" stroke-width="5"/>
+    <path d="M120 22 L138 30 L130 50 L112 40 Z" fill="#5fb886"/>
+  </g>
+</svg>

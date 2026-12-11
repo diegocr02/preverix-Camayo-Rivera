@@ -36,7 +36,7 @@ Inteligencia Artificial, VI ciclo · Universidad Nacional de Cañete · 2026-II
 | [database/schema.sql](database/schema.sql) | 9 tablas; INV-1 a INV-6 e INV-8 con NOT NULL, FK, ENUM, CHECK y triggers |
 | [database/seed.sql](database/seed.sql) | Datos semilla: organización y 3 fuentes oficiales reales; el resto simulado (DEMO-) |
 | [app/](app/) | Aplicación PHP: P1 Ficha de expediente, P2 Directorio, P3 Detalle con evidencia, P4 Registrar o corregir afirmación |
-| [app/assets/](app/assets/) | Recursos del frontend separados de las páginas: `css/estilo.css` (por secciones), `js/validacion.js`, `img/` (logo y paisaje en SVG). Los iconos están en [app/inc/iconos.php](app/inc/iconos.php) y la cabecera y el menú en [app/inc/layout.php](app/inc/layout.php) |
+| [app/assets/](app/assets/) | Recursos del frontend separados de las páginas: `css/estilo.css` (por secciones), `js/validacion.js` y `js/interfaz.js` (menú móvil y animaciones), `img/` (logo e ilustraciones SVG propias de cada módulo). Los iconos están en [app/inc/iconos.php](app/inc/iconos.php), las piezas visuales (pasos, conteos, avatares) en [app/inc/componentes.php](app/inc/componentes.php) y la cabecera y el menú en [app/inc/layout.php](app/inc/layout.php) |
 | [docs/bitacora-dia3.md](docs/bitacora-dia3.md) | Prompts, explicaciones, tareas, enmiendas al diseño y fuentes oficiales |
 
 ### Instalación (XAMPP)

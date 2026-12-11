@@ -16,10 +16,17 @@ cabecera('Auditor y mapa', 'p6');
 <?php encabezado('p6', 'P6 · Auditor de vacíos y mapa familia × nivel', 'El auditor es <strong>código sin IA</strong>: recorre las nueve celdas de la matriz del D0 (sección F),
 cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado con reglas fijas. Nunca declara cobertura total.'); ?>
 
+<?php pasos([
+    ['matriz', 'Recorre las 9 celdas', 'Familia × nivel, según la matriz del D0.'],
+    ['evidencia', 'Cuenta la evidencia', 'Solo afirmaciones vigentes de los cargos de cada celda.'],
+    ['auditor', 'Decide el estado', 'Con reglas fijas en código, sin IA.'],
+    ['objetivo', 'Lista los vacíos', 'Cada vacío con su motivo y su tarea correctiva.'],
+]); ?>
+
 <div class="barra">
-  <a class="btn" href="auditor.php">Ejecutar el auditor</a>
-  <a class="btn sec" href="auditor.php?simular=1">Simular que todas las celdas tienen evidencia</a>
-  <a class="btn sec" href="api/auditoria.php" target="_blank">Ver JSON del auditor</a>
+  <a class="btn" href="auditor.php"><?= icono('rayo') ?> Ejecutar el auditor</a>
+  <a class="btn sec" href="auditor.php?simular=1"><?= icono('capas') ?> Simular que todas las celdas tienen evidencia</a>
+  <a class="btn sec" href="api/auditoria.php" target="_blank"><?= icono('documento') ?> Ver JSON del auditor</a>
 </div>
 
 <?php if ($simular): ?>
@@ -32,7 +39,8 @@ cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado 
   <span class="muted">· <?= e(date('d/m/Y H:i', strtotime($inf['generado_en']))) ?></span>
 </div>
 
-<h2>Mapa familia × nivel</h2>
+<h2 class="titulo-seccion"><?= icono('auditor') ?> Mapa familia × nivel</h2>
+<?php resumen_mapa($inf['celdas'], ESTADOS_CELDA); ?>
 <table class="mapa">
   <thead><tr><th>Familia funcional</th><?php foreach (NIVELES as $n => $nt): ?><th><?= e($nt) ?></th><?php endforeach; ?></tr></thead>
   <tbody>
@@ -86,7 +94,7 @@ cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado 
   </section>
 <?php endif; ?>
 
-<h2>Vacíos detectados (<?= count($inf['vacios']) ?>)</h2>
+<h2 class="titulo-seccion"><?= icono('objetivo') ?> Vacíos detectados <span class="cuenta"><?= count($inf['vacios']) ?></span></h2>
 <?php if ($inf['vacios']): ?>
   <table>
     <thead><tr><th>Celda</th><th>Estado</th><th>Motivo</th><th>Tarea correctiva</th></tr></thead>
@@ -94,7 +102,7 @@ cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado 
     <?php foreach ($inf['vacios'] as $v): ?>
       <tr>
         <td><strong><?= e($v['codigo']) ?></strong><br><span class="muted"><?= e($v['celda']) ?></span><br><span class="muted">Prioridad <?= e($v['prioridad'] ?? '—') ?></span></td>
-        <td><?= e($v['estado']) ?></td>
+        <td><?= insignia_celda($v['estado'], ESTADOS_CELDA) ?></td>
         <td><?= e($v['motivo']) ?></td>
         <td><?= e($v['tarea_correctiva']) ?></td>
       </tr>
@@ -105,7 +113,7 @@ cuenta las afirmaciones vigentes de los cargos de cada celda y decide su estado 
   <p><?= e(FRASE_CIERRE) ?></p>
 <?php endif; ?>
 
-<h2>Informes guardados por el flujo de n8n</h2>
+<h2 class="titulo-seccion"><?= icono('documento') ?> Informes guardados por el flujo de n8n</h2>
 <p class="muted">Los guarda <code>app/api/informe.php</code>. El texto es un dato: se muestra tal cual, no se ejecuta ni se envía a ningún modelo.</p>
 <?php if ($informes): ?>
   <table>
