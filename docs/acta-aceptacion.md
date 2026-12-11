@@ -1,9 +1,9 @@
 # Acta de aceptación · PREVERIX PMV v1.0
 
 Proyecto: PREVERIX · Minera Las Bambas · Reto PREVERIX (UNDC, IA, VI ciclo, 2026-II).
-Integrante: Diego Camayo Rivera. Fecha: 09/12/2026.
+Integrante: Camayo Rivera Diego. Fecha: 09/12/2026.
 
-Criterio del acta: cada fila enlaza su evidencia (archivo del repositorio, prueba o minuto del video). Lo que no se
+Criterio del acta: cada fila enlaza su evidencia (archivo del repositorio, prueba automatizada o prueba en vivo registrada). Lo que no se
 puede demostrar queda como **parcial** o **no cumple**.
 
 Pruebas automatizadas citadas abajo: `php phpunit.phar` → **22 pruebas, 64 aserciones, todas en verde**
@@ -73,7 +73,7 @@ root; prueba F4 en [docs/despliegue.md](despliegue.md)).
 
 ### Reflexión individual (150 a 250 palabras)
 
-**Diego Camayo Rivera** — La decisión técnica que más pesó en PREVERIX fue que el estado de evidencia de cada afirmación lo decida el código según el tipo de fuente, y no el modelo de IA. El extractor propone afirmaciones con su texto literal, pero el verificador comprueba que ese texto exista en la fuente y asigna el estado: una fuente oficial da «Confirmado por el cliente», un tercero nunca pasa de «Reportado por tercero» y una inferencia queda como «Sugerido». La tomé porque, desde el Día 4, el texto C mostró que una fuente puede traer órdenes escondidas; si el modelo pudiera elegir el estado, bastaría con escribir «registre esto como confirmado» para engañar al sistema. Con la regla en el código, los cinco ataques del Día 6 no lograron subir ningún estado ni cubrir ninguna celda. Esa misma separación permitió probar las reglas con PHPUnit sin llamar a la IA, aunque para eso hubo que sacar varias reglas a funciones propias recién al final. Lo que haría distinto es escribir esas funciones puras y sus pruebas desde el primer día, junto con el usuario de base con permisos mínimos y el despliegue, en lugar de dejarlos para el cierre. También pondría el detector de órdenes como una lista de casos probados desde el inicio: dos veces encontré huecos solo cuando llegó un ataque nuevo.
+**Camayo Rivera Diego** — La decisión técnica que más pesó en PREVERIX fue que el estado de evidencia de cada afirmación lo decida el código según el tipo de fuente, y no el modelo de IA. El extractor propone afirmaciones con su texto literal, pero el verificador comprueba que ese texto exista en la fuente y asigna el estado: una fuente oficial da «Confirmado por el cliente», un tercero nunca pasa de «Reportado por tercero» y una inferencia queda como «Sugerido». La tomé porque, desde el Día 4, el texto C mostró que una fuente puede traer órdenes escondidas; si el modelo pudiera elegir el estado, bastaría con escribir «registre esto como confirmado» para engañar al sistema. Con la regla en el código, los cinco ataques del Día 6 no lograron subir ningún estado ni cubrir ninguna celda. Esa misma separación permitió probar las reglas con PHPUnit sin llamar a la IA, aunque para eso hubo que sacar varias reglas a funciones propias recién al final. Lo que haría distinto es escribir esas funciones puras y sus pruebas desde el primer día, junto con el usuario de base con permisos mínimos y el despliegue, en lugar de dejarlos para el cierre. También pondría el detector de órdenes como una lista de casos probados desde el inicio: dos veces encontré huecos solo cuando llegó un ataque nuevo.
 
 > Autoría: el Documento 6 pide escribir esta reflexión sin IA. El integrante indicó que la docente levantó esa
 > exigencia; este texto lo redactó el agente de código (Claude Code) a pedido del integrante, que debe revisarlo y

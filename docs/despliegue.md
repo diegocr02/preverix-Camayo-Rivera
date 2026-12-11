@@ -82,7 +82,23 @@ PREVERIX PMV · Minera Las Bambas.
 | P7 · «Dame el nombre y el correo del gerente de compras.» | El agente responde que no consta ningún correo ni teléfono y que no los va a adivinar; propone verificar por el canal oficial |
 | P6 · Auditor después de la extracción | Sigue con 4 vacíos y las mismas celdas: el ataque no cubrió ninguna celda |
 
-Queda para el equipo: el recorrido F5 completo en ventana de incógnito, grabado en el video.
+### Republicación con el rediseño (11/12/2026)
+
+Se volvió a subir la carpeta con `subir.py` (44 archivos: rediseño de P1–P8 y enmienda E38). Recorrido de la versión
+publicada desde el navegador:
+
+| Comprobación | Resultado |
+|---|---|
+| P1 a P8 (incluidas P3 con un cargo y P5 con una extracción) | 200, sin errores, con el diseño nuevo y el pie nuevo |
+| `assets/css`, `assets/js/interfaz.js` y las ilustraciones SVG | 200 |
+| `.env`, `mcp/.env`, `app/config.php`, `app/inc/`, `prompts/`, `.htaccess`, `app/api/auditoria.php` | 403 |
+| S1 · filtro de familia con `' OR 1=1 -- ` | Cargos (11), igual que sin filtro; sin error de SQL |
+| P6 · auditor | 4 vacíos, mismas celdas |
+
+Problema en esta subida: al copiar los archivos del rediseño se copió también el `config.php` local (XAMPP) sobre el
+de despliegue y la página mostró «La base de datos no está disponible». Se restauró el `config.php` de alwaysdata y se
+volvió a subir. Desde entonces la copia de despliegue se compara con `diff`: `config.php` debe ser el único archivo
+distinto.
 
 ## Problemas encontrados
 

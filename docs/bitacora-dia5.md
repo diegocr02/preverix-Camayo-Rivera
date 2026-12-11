@@ -1,6 +1,6 @@
 # Bitácora · Día 5 · Agentes y orquestación
 
-Autor: Diego Camayo Rivera · Proyecto PREVERIX · Minera Las Bambas · 08/12/2026.
+Autor: Camayo Rivera Diego · Proyecto PREVERIX · Minera Las Bambas · 08/12/2026.
 Regla del día: **el auditor no usa IA; el agente lee y propone; el código valida; la persona acepta.**
 
 ## A. Ruta elegida: Ruta A · chat en la aplicación
