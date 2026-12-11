@@ -5,14 +5,14 @@ require_once __DIR__ . '/componentes.php';
 
 /** Pantallas del PMV: clave => [archivo, texto del menú, icono, subtítulo del encabezado, ilustración en assets/img]. */
 const PANTALLAS = [
-    'p1' => ['expediente.php', 'P1 · Ficha', 'carpeta', 'Define la organización, la oferta y los objetivos del análisis.', 'paisaje'],
-    'p2' => ['directorio.php', 'P2 · Directorio', 'directorio', 'Cargos y personas con el estado y la vigencia de cada dato.', 'equipo'],
-    'p3' => ['detalle.php', 'P3 · Evidencia', 'evidencia', 'Cada afirmación con su fuente, sus fechas y su historial de versiones.', 'equipo'],
-    'p4' => ['afirmacion.php', 'P4 · Registrar', 'registrar', 'Registra o corrige una afirmación; la fuente es obligatoria.', 'equipo'],
-    'p5' => ['extraer.php', 'P5 · Extraer IA', 'extraer', 'La IA propone afirmaciones; el verificador en código decide qué entra.', 'excavadora'],
-    'p6' => ['auditor.php', 'P6 · Mapa y vacíos', 'auditor', 'Vacíos de la matriz familia × nivel, decididos por código sin IA.', 'excavadora'],
-    'p7' => ['agente.php', 'P7 · Plan con IA', 'estratega', 'El agente consulta la base y propone el plan R01; tú decides.', 'ruta'],
-    'p8' => ['reporte.php', 'P8 · Reporte', 'reporte', 'Resumen imprimible del expediente, el mapa, los vacíos y el plan.', 'ruta'],
+    'p1' => ['expediente.php', 'P1 · Ficha', 'carpeta', 'Define la organización, la oferta y los objetivos del análisis.', 'banner-mina'],
+    'p2' => ['directorio.php', 'P2 · Directorio', 'directorio', 'Cargos y personas con el estado y la vigencia de cada dato.', 'banner-mina'],
+    'p3' => ['detalle.php', 'P3 · Evidencia', 'evidencia', 'Cada afirmación con su fuente, sus fechas y su historial de versiones.', 'banner-mina'],
+    'p4' => ['afirmacion.php', 'P4 · Registrar', 'registrar', 'Registra o corrige una afirmación; la fuente es obligatoria.', 'banner-mina'],
+    'p5' => ['extraer.php', 'P5 · Extraer IA', 'extraer', 'La IA propone afirmaciones; el verificador en código decide qué entra.', 'banner-mina'],
+    'p6' => ['auditor.php', 'P6 · Mapa y vacíos', 'auditor', 'Vacíos de la matriz familia × nivel, decididos por código sin IA.', 'banner-mina'],
+    'p7' => ['agente.php', 'P7 · Plan con IA', 'estratega', 'El agente consulta la base y propone el plan R01; tú decides.', 'banner-mina'],
+    'p8' => ['reporte.php', 'P8 · Reporte', 'reporte', 'Resumen imprimible del expediente, el mapa, los vacíos y el plan.', 'banner-mina'],
 ];
 
 /** Grupos del menú lateral, en el orden en que se usa la aplicación. */
@@ -39,7 +39,7 @@ function cabecera(string $titulo, string $activa): void
 <aside class="sidebar" id="barra">
   <div class="sb-cabeza">
     <a class="marca" href="expediente.php" title="Inicio · Ficha del expediente">
-      <span class="marca-logo"><img src="assets/img/logo.svg" alt="" width="30" height="21"></span>
+      <span class="marca-logo"><img src="assets/img/logo.svg" alt="" width="52" height="36"></span>
       <span class="marca-txt"><strong>PREVERIX</strong><span class="lema">Mejor prever que corregir</span></span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú">
@@ -78,7 +78,7 @@ function encabezado(string $pantalla, string $titulo, string $subtitulo = ''): v
     [, , $ico, $sub, $ilus] = PANTALLAS[$pantalla];
     ?>
 <section class="encabezado">
-  <img class="enc-ilustra" src="assets/img/<?= e($ilus) ?>.svg" alt="" width="420" height="150">
+  <img class="enc-ilustra" src="assets/img/<?= e($ilus) ?>.svg" alt="" width="940" height="190">
   <div class="enc-icono"><?= icono($ico, 'ico ico-xl') ?></div>
   <div class="enc-texto">
     <h1><?= $titulo ?></h1>

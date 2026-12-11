@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <!-- Cordillera para el pie del menú lateral (dibujo propio, decorativo) -->
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a4d" stop-opacity="0"/><stop offset="1" stop-color="#1f7a4d" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6b45"/><stop offset="1" stop-color="#124530"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22804f"/><stop offset="1" stop-color="#145a3a"/></linearGradient>
+  </defs>
+  <rect width="260" height="230" fill="url(#n)"/>
+  <path d="M0 140 L40 96 L70 120 L118 58 L160 110 L196 82 L260 132 L260 230 L0 230 Z" fill="#1a5c3e" opacity=".55"/>
+  <path d="M118 58 L128 71 L122 69 L117 74 L111 69 L106 72 Z" fill="#cfe9dc" opacity=".35"/>
+  <path d="M0 172 L52 128 L98 160 L150 118 L210 158 L260 140 L260 230 L0 230 Z" fill="url(#a)"/>
+  <path d="M0 200 C50 178 92 170 140 184 C186 198 222 182 260 176 L260 230 L0 230 Z" fill="url(#b)"/>
+  <g fill="#0f3d29" opacity=".8">
+    <path d="M22 206 l7 -20 l7 20 z"/><path d="M34 209 l5 -14 l5 14 z"/>
+    <path d="M214 196 l7 -20 l7 20 z"/><path d="M227 199 l5 -14 l5 14 z"/>
+  </g>
+  <path d="M0 230 L0 214 C70 206 170 222 260 208 L260 230 Z" fill="#0e3324"/>
+</svg>

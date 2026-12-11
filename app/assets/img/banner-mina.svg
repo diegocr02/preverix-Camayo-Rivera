@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+  <!-- Banner PREVERIX: cordillera, casco, ficha de verificación, rocas, camión minero y bocamina (dibujo propio, vectorial) -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8f6ee" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#e8f6ee" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#dff2e7"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="casco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#f2b705"/>
+    </linearGradient>
+    <linearGradient id="camion" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd43b"/><stop offset="1" stop-color="#f0b400"/>
+    </linearGradient>
+    <linearGradient id="tablero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2bb36c"/><stop offset="1" stop-color="#17804a"/>
+    </linearGradient>
+    <linearGradient id="cerro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fbf7c"/><stop offset="1" stop-color="#2f9a5c"/>
+    </linearGradient>
+    <radialGradient id="tunel" cx=".5" cy=".7" r=".7">
+      <stop offset="0" stop-color="#2a1d0e"/><stop offset="1" stop-color="#5a4320"/>
+    </radialGradient>
+    <radialGradient id="sol" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe066"/><stop offset=".7" stop-color="#ffd43b"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="940" height="190" fill="url(#cielo)"/>
+
+  <!-- sol -->
+  <circle cx="716" cy="44" r="34" fill="#fff3bf" opacity=".7"/>
+  <circle cx="716" cy="44" r="22" fill="url(#sol)"/>
+  <circle cx="716" cy="44" r="17" fill="#ffd43b"/>
+
+  <!-- cordillera lejana -->
+  <path d="M120 190 L235 62 L290 110 L345 66 L420 140 L470 120 L540 70 L610 38 L680 98 L740 80 L820 58 L940 120 L940 190 Z" fill="#cdeadb"/>
+  <path d="M235 62 L250 79 L242 77 L235 84 L227 77 L219 81 Z" fill="#fff"/>
+  <path d="M345 66 L358 80 L351 78 L345 84 L338 78 L332 81 Z" fill="#fff"/>
+  <path d="M610 38 L628 58 L619 55 L610 63 L601 55 L590 59 Z" fill="#fff"/>
+  <path d="M820 58 L834 72 L826 70 L820 76 L813 70 L806 73 Z" fill="#fff"/>
+  <!-- colinas medias -->
+  <path d="M60 190 L170 128 L250 150 L330 112 L430 150 L520 118 L600 140 L690 108 L780 136 L860 112 L940 132 L940 190 Z" fill="#b5dfc7"/>
+  <g fill="#93cfae">
+    <path d="M196 156 l8 -22 l8 22 z"/><path d="M210 159 l6 -16 l6 16 z"/>
+    <path d="M556 150 l7 -20 l7 20 z"/><path d="M569 153 l5 -14 l5 14 z"/>
+  </g>
+
+  <!-- cerro con bocamina -->
+  <path d="M752 190 C756 120 800 74 852 70 C898 66 936 96 940 120 L940 190 Z" fill="url(#cerro)"/>
+  <path d="M790 112 C806 92 830 84 852 86" fill="none" stroke="#6fd197" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+  <g fill="#258a50">
+    <circle cx="912" cy="98" r="10"/><circle cx="926" cy="112" r="9"/><circle cx="770" cy="138" r="8"/>
+  </g>
+  <path d="M800 182 L800 126 Q800 100 832 100 Q864 100 864 126 L864 182 Z" fill="url(#tunel)"/>
+  <rect x="790" y="104" width="84" height="12" rx="2" fill="#c88a1e"/>
+  <rect x="794" y="114" width="11" height="70" rx="2" fill="#d99a2b"/>
+  <rect x="859" y="114" width="11" height="70" rx="2" fill="#d99a2b"/>
+  <rect x="790" y="104" width="84" height="4" fill="#e9b04a"/>
+  <path d="M812 184 L832 140 L852 184" fill="none" stroke="#3b2a14" stroke-width="2" opacity=".5"/>
+
+  <!-- suelo -->
+  <path d="M0 190 L0 178 C160 170 300 174 470 176 C640 178 780 170 940 172 L940 190 Z" fill="#9fd3b4"/>
+  <ellipse cx="335" cy="180" rx="70" ry="6" fill="#2f7d55" opacity=".18"/>
+  <ellipse cx="455" cy="182" rx="80" ry="6" fill="#2f7d55" opacity=".18"/>
+  <ellipse cx="555" cy="181" rx="52" ry="5" fill="#2f7d55" opacity=".18"/>
+  <ellipse cx="700" cy="182" rx="95" ry="6" fill="#2f7d55" opacity=".2"/>
+
+  <!-- ficha de verificación -->
+  <g transform="rotate(-4 455 110)">
+    <rect x="380" y="38" width="150" height="142" rx="16" fill="url(#tablero)"/>
+    <rect x="392" y="52" width="126" height="118" rx="8" fill="#fff"/>
+    <rect x="428" y="28" width="54" height="22" rx="8" fill="#14703f"/>
+    <circle cx="455" cy="30" r="7" fill="#fff"/>
+    <circle cx="455" cy="30" r="3.5" fill="#14703f"/>
+    <path d="M436 84 L450 66 L458 76 L465 69 L478 84 Z" fill="#2bb36c"/>
+    <path d="M450 66 L454 71 L450 70 L446 72 Z" fill="#fff"/>
+    <g>
+      <rect x="404" y="96" width="16" height="16" rx="4" fill="#1f9d5c"/>
+      <path d="M407.5 104 l3.5 3.5 l6 -7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="428" y="100" width="76" height="6" rx="3" fill="#cfe7da"/>
+      <rect x="404" y="120" width="16" height="16" rx="4" fill="#1f9d5c"/>
+      <path d="M407.5 128 l3.5 3.5 l6 -7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="428" y="124" width="62" height="6" rx="3" fill="#cfe7da"/>
+      <rect x="404" y="144" width="16" height="16" rx="4" fill="#1f9d5c"/>
+      <path d="M407.5 152 l3.5 3.5 l6 -7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="428" y="148" width="70" height="6" rx="3" fill="#cfe7da"/>
+    </g>
+  </g>
+
+  <!-- casco de seguridad -->
+  <g>
+    <path d="M276 172 C276 128 304 106 338 106 C372 106 398 128 398 172 Z" fill="url(#casco)"/>
+    <path d="M330 106 C328 124 328 150 330 172 L346 172 C348 150 348 124 346 106 Z" fill="#ffe27a" opacity=".8"/>
+    <path d="M296 134 C304 120 318 112 332 110" fill="none" stroke="#fff6cf" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <rect x="262" y="166" width="150" height="14" rx="7" fill="#e3a800"/>
+    <circle cx="372" cy="142" r="20" fill="#3a3a3a"/>
+    <circle cx="372" cy="142" r="15" fill="#fff3bf"/>
+    <circle cx="372" cy="142" r="9" fill="#fff"/>
+  </g>
+
+  <!-- rocas -->
+  <path d="M512 180 L520 152 L542 138 L566 144 L582 162 L586 180 Z" fill="#8e9a94"/>
+  <path d="M520 152 L542 138 L548 158 L530 166 Z" fill="#a9b4ae"/>
+  <path d="M560 180 L568 160 L588 154 L604 166 L606 180 Z" fill="#7d8a84"/>
+  <path d="M568 160 L588 154 L590 168 Z" fill="#98a49e"/>
+
+  <!-- camión minero -->
+  <g>
+    <path d="M664 104 L770 96 L782 108 L760 150 L672 150 Z" fill="url(#camion)"/>
+    <path d="M664 104 L770 96 L774 102 L668 110 Z" fill="#ffe27a"/>
+    <path d="M684 118 L752 114 M688 132 L748 128" stroke="#d99a00" stroke-width="3" stroke-linecap="round"/>
+    <path d="M620 150 L620 120 Q620 112 628 112 L664 112 L672 150 Z" fill="url(#camion)"/>
+    <rect x="628" y="118" width="30" height="16" rx="3" fill="#cfeefa"/>
+    <path d="M631 120 L644 120 L636 132 L631 132 Z" fill="#fff" opacity=".7"/>
+    <rect x="614" y="148" width="172" height="14" rx="4" fill="#3d4a44"/>
+    <rect x="612" y="140" width="12" height="10" rx="2" fill="#ffe27a"/>
+    <g>
+      <circle cx="652" cy="166" r="20" fill="#2b3331"/>
+      <circle cx="652" cy="166" r="10" fill="#c8d0cc"/>
+      <circle cx="652" cy="166" r="4" fill="#5b6662"/>
+      <circle cx="744" cy="166" r="20" fill="#2b3331"/>
+      <circle cx="744" cy="166" r="10" fill="#c8d0cc"/>
+      <circle cx="744" cy="166" r="4" fill="#5b6662"/>
+    </g>
+  </g>
+
+  <!-- difuminado hacia el texto -->
+  <rect width="940" height="190" fill="url(#fade)"/>
+</svg>
