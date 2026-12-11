@@ -5,14 +5,21 @@ require_once __DIR__ . '/componentes.php';
 
 /** Pantallas del PMV: clave => [archivo, texto del menú, icono, subtítulo del encabezado, ilustración en assets/img]. */
 const PANTALLAS = [
-    'p1' => ['expediente.php', 'P1 · Expediente', 'carpeta', 'Define la organización, la oferta y los objetivos del análisis.', 'paisaje'],
+    'p1' => ['expediente.php', 'P1 · Ficha', 'carpeta', 'Define la organización, la oferta y los objetivos del análisis.', 'paisaje'],
     'p2' => ['directorio.php', 'P2 · Directorio', 'directorio', 'Cargos y personas con el estado y la vigencia de cada dato.', 'equipo'],
     'p3' => ['detalle.php', 'P3 · Evidencia', 'evidencia', 'Cada afirmación con su fuente, sus fechas y su historial de versiones.', 'equipo'],
     'p4' => ['afirmacion.php', 'P4 · Registrar', 'registrar', 'Registra o corrige una afirmación; la fuente es obligatoria.', 'equipo'],
-    'p5' => ['extraer.php', 'P5 · Extraer', 'extraer', 'La IA propone afirmaciones; el verificador en código decide qué entra.', 'excavadora'],
-    'p6' => ['auditor.php', 'P6 · Auditor y mapa', 'auditor', 'Vacíos de la matriz familia × nivel, decididos por código sin IA.', 'excavadora'],
-    'p7' => ['agente.php', 'P7 · Estratega', 'estratega', 'El agente consulta la base y propone el plan R01; tú decides.', 'ruta'],
-    'p8' => ['reporte.php', 'P8 · Reporte R01', 'reporte', 'Resumen imprimible del expediente, el mapa, los vacíos y el plan.', 'ruta'],
+    'p5' => ['extraer.php', 'P5 · Extraer IA', 'extraer', 'La IA propone afirmaciones; el verificador en código decide qué entra.', 'excavadora'],
+    'p6' => ['auditor.php', 'P6 · Mapa y vacíos', 'auditor', 'Vacíos de la matriz familia × nivel, decididos por código sin IA.', 'excavadora'],
+    'p7' => ['agente.php', 'P7 · Plan con IA', 'estratega', 'El agente consulta la base y propone el plan R01; tú decides.', 'ruta'],
+    'p8' => ['reporte.php', 'P8 · Reporte', 'reporte', 'Resumen imprimible del expediente, el mapa, los vacíos y el plan.', 'ruta'],
+];
+
+/** Grupos del menú lateral, en el orden en que se usa la aplicación. */
+const GRUPOS_MENU = [
+    'El caso'      => ['p1', 'p2', 'p3', 'p4'],
+    'Inteligencia' => ['p5', 'p6', 'p7'],
+    'Resultado'    => ['p8'],
 ];
 
 function cabecera(string $titulo, string $activa): void
@@ -28,20 +35,32 @@ function cabecera(string $titulo, string $activa): void
 </head>
 <body class="pag-<?= e($activa) ?>">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header class="top" id="barra">
-  <a class="marca" href="expediente.php" title="Inicio · P1 Expediente">
-    <img src="assets/img/logo.svg" alt="" width="46" height="32">
-    <span class="marca-txt"><strong>PREVERIX</strong><span class="lema">Mejor prever que corregir</span></span>
-  </a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú">
-    <span></span><span></span><span></span>
-  </button>
+<div class="app">
+<aside class="sidebar" id="barra">
+  <div class="sb-cabeza">
+    <a class="marca" href="expediente.php" title="Inicio · Ficha del expediente">
+      <span class="marca-logo"><img src="assets/img/logo.svg" alt="" width="30" height="21"></span>
+      <span class="marca-txt"><strong>PREVERIX</strong><span class="lema">Mejor prever que corregir</span></span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
   <nav id="menu" aria-label="Pantallas">
-    <?php foreach (PANTALLAS as $k => [$url, $txt, $ico]): ?>
-      <a href="<?= e($url) ?>" class="<?= $k === $activa ? 'activa' : '' ?>"<?= $k === $activa ? ' aria-current="page"' : '' ?>><?= icono($ico, 'ico ico-nav') ?><span><?= e($txt) ?></span></a>
+    <?php foreach (GRUPOS_MENU as $grupo => $claves): ?>
+      <p class="sb-grupo"><?= e($grupo) ?></p>
+      <?php foreach ($claves as $k): [$url, $txt, $ico] = PANTALLAS[$k]; [$cod, $nombre] = explode(' · ', $txt, 2); ?>
+        <a href="<?= e($url) ?>" class="<?= $k === $activa ? 'activa' : '' ?>"<?= $k === $activa ? ' aria-current="page"' : '' ?>>
+          <?= icono($ico, 'ico ico-nav') ?><span class="sb-nombre"><?= e($nombre) ?></span><span class="sb-cod"><?= e($cod) ?></span></a>
+      <?php endforeach; ?>
     <?php endforeach; ?>
   </nav>
-</header>
+  <div class="sb-pie">
+    <span class="sb-org"><?= icono('edificio') ?> Minera Las Bambas</span>
+    <span class="sb-ver">PMV v1.0 · datos DEMO</span>
+  </div>
+</aside>
+<div class="contenido">
 <main id="contenido">
 <?php
     $f = flash();
@@ -78,14 +97,6 @@ function pie(): void
       <div class="pie-marca"><img src="assets/img/logo.svg" alt="" width="40" height="28"><strong>PREVERIX</strong><span class="pie-version">PMV v1.0</span></div>
       <p>Inteligencia comercial con evidencia: cada dato lleva su fuente, su fecha y su estado.</p>
     </div>
-    <nav class="pie-col" aria-label="Pantallas (pie)">
-      <p class="pie-titulo">Pantallas</p>
-      <ul class="pie-links">
-        <?php foreach (PANTALLAS as [$url, $txt, $ico]): ?>
-          <li><a href="<?= e($url) ?>"><?= icono($ico, 'ico') ?><?= e($txt) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    </nav>
     <div class="pie-col">
       <p class="pie-titulo">Principios</p>
       <ul class="pie-principios">
@@ -97,6 +108,8 @@ function pie(): void
   </div>
   <div class="pie-base">Los registros con código <code>DEMO-</code> son simulados · Reto PREVERIX 2026</div>
 </footer>
+</div>
+</div>
 <script src="assets/js/validacion.js"></script>
 <script src="assets/js/interfaz.js"></script>
 </body>

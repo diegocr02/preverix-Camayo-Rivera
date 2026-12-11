@@ -76,82 +76,102 @@ function lista_afirmaciones(array $lista): string
     return $h . '</ul>';
 }
 
+/** La mejor evidencia de un sujeto: decide el color de su tarjeta y la insignia principal. */
+function mejor_estado(array $lista): ?string
+{
+    $orden = ['Confirmado por el cliente', 'Corroborado por fuentes independientes', 'Declarado por el profesional',
+              'Validado por el usuario', 'Reportado por tercero', 'Pendiente o en conflicto', 'Sugerido por PREVERIX'];
+    $estados = array_column($lista, 'estado_evidencia');
+    foreach ($orden as $o) if (in_array($o, $estados, true)) return $o;
+    return null;
+}
+
 cabecera('Directorio', 'p2');
 ?>
 <?php encabezado('p2', 'P2 · Directorio'); ?>
 
-<?php if ($org): ?>
-<div class="org">
-  <div><strong><?= e($org['razon_social']) ?></strong> · <?= e($org['nombre_comercial']) ?>
-    · alias ES «<?= e($org['alias_es']) ?>» · alias EN «<?= e($org['alias_en']) ?>»
-    · dominio oficial <code><?= e($org['dominio_oficial']) ?></code> <span class="real">Real · fuentes oficiales</span></div>
-  <a class="btn sec" href="detalle.php?tipo=organizacion&id=<?= (int)$org['id'] ?>">Ver <?= (int)$org['n'] ?> afirmaciones con evidencia</a>
-</div>
-<?php endif; ?>
-
-<form class="filtros" method="get">
-  <label>Familia<select name="familia"><option value="">Todas</option>
+<form class="filtros filtros-fila" method="get">
+  <select name="familia" aria-label="Familia"><option value="">Todas las familias</option>
     <?php foreach (FAMILIAS as $k => $t): ?><option value="<?= e($k) ?>" <?= $f['familia'] === $k ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?>
-  </select></label>
-  <label>Nivel<select name="nivel"><option value="">Todos</option>
+  </select>
+  <select name="nivel" aria-label="Nivel"><option value="">Todos los niveles</option>
     <?php foreach (NIVELES as $k => $t): ?><option value="<?= e($k) ?>" <?= $f['nivel'] === $k ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?>
-  </select></label>
-  <label>Estado de evidencia<select name="estado"><option value="">Todos</option>
+  </select>
+  <select name="estado" aria-label="Estado de evidencia"><option value="">Toda evidencia</option>
     <?php foreach (ESTADOS_EVIDENCIA as $t): ?><option <?= $f['estado'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?>
-  </select></label>
-  <label>Vigencia<select name="vigencia"><option value="">Todas</option>
+  </select>
+  <select name="vigencia" aria-label="Vigencia"><option value="">Toda vigencia</option>
     <?php foreach (VIGENCIAS as $t): ?><option <?= $f['vigencia'] === $t ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?>
-  </select></label>
-  <label class="check"><input type="checkbox" name="huecos" value="1" <?= $f['huecos'] ? 'checked' : '' ?>>
-    Solo cargos sin titular y personas sin cargo</label>
-  <button class="btn">Filtrar</button> <a href="directorio.php" class="btn sec">Limpiar</a>
+  </select>
+  <label class="check chip-check"><input type="checkbox" name="huecos" value="1" <?= $f['huecos'] ? 'checked' : '' ?>> Solo sin titular / sin cargo</label>
+  <button class="btn"><?= icono('filtro') ?> Filtrar</button> <a href="directorio.php" class="btn sec">Limpiar</a>
 </form>
 
 <div class="leyenda">
-  Leyenda: <?php foreach (ESTADOS_EVIDENCIA as $s) echo insignia_estado($s) . ' '; ?>
+  <?php foreach (ESTADOS_EVIDENCIA as $s) echo insignia_estado($s) . ' '; ?> <span class="simulado">Simulado</span>
 </div>
 
-<h2>Cargos <small>(<?= count($cargos) ?>)</small></h2>
-<?php if (!$cargos): ?><p class="vacio">Sin resultados en esta consulta.</p><?php else: ?>
-<table class="dir">
-  <thead><tr><th>Cargo</th><th>Familia · nivel</th><th>Titular</th><th>Datos con estado y vigencia</th></tr></thead>
-  <tbody>
-  <?php foreach ($cargos as $c): ?>
-    <tr>
-      <td><a href="detalle.php?tipo=cargo&id=<?= (int)$c['id'] ?>"><strong><?= e($c['titulo_original']) ?></strong></a>
-        <small class="idioma"><?= e(strtoupper($c['idioma_titulo'])) ?></small>
-        <?php if ($c['titulo_traduccion']): ?><br><small class="muted">Traducción: <?= e($c['titulo_traduccion']) ?></small><?php endif; ?>
-        <br><code><?= e($c['codigo']) ?></code> <?= etiqueta_simulado((bool)$c['es_simulado']) ?></td>
-      <td><?= e(FAMILIAS[$c['familia_principal']]) ?>
-        <?php if ($c['familia_secundaria']): ?><br><small class="muted">secundaria: <?= e(FAMILIAS[$c['familia_secundaria']]) ?></small><?php endif; ?>
-        <br><small><?= e(NIVELES[$c['nivel']]) ?></small></td>
-      <td><?php if (!$c['titulares']): ?><span class="hueco">Sin titular</span>
-        <?php else: foreach (explode(';;', $c['titulares']) as $t): [$pid, $pcod, $pnom] = explode('|', $t, 3); ?>
-          <a href="detalle.php?tipo=persona&id=<?= (int)$pid ?>"><?= e($pnom) ?></a> <code><?= e($pcod) ?></code> <?= etiqueta_simulado(true) ?><br>
-        <?php endforeach; endif; ?></td>
-      <td><?= lista_afirmaciones($afs['cargo'][(int)$c['id']] ?? []) ?></td>
-    </tr>
-  <?php endforeach; ?>
-  </tbody>
-</table>
+<?php if ($org): ?>
+<h2 class="titulo-seccion"><?= icono('edificio') ?> Organización</h2>
+<div class="tarjetas">
+  <article class="tarjeta-sujeto ts-org est-borde-confirmado">
+    <h3><a href="detalle.php?tipo=organizacion&id=<?= (int)$org['id'] ?>"><?= e($org['razon_social']) ?></a></h3>
+    <span class="real">Real · fuente oficial</span>
+    <p class="ts-meta"><?= e($org['nombre_comercial']) ?> · <code><?= e($org['dominio_oficial']) ?></code></p>
+    <p class="ts-meta">Alias ES «<?= e($org['alias_es']) ?>» · EN «<?= e($org['alias_en']) ?>»</p>
+    <div class="ts-pie"><?= insignia_estado('Confirmado por el cliente') ?>
+      <a href="detalle.php?tipo=organizacion&id=<?= (int)$org['id'] ?>">Ver <?= (int)$org['n'] ?> afirmaciones ›</a></div>
+  </article>
+</div>
 <?php endif; ?>
 
-<h2>Personas <small>(<?= count($personas) ?>)</small></h2>
-<?php if (!$personas): ?><p class="vacio">Sin resultados en esta consulta.</p><?php else: ?>
-<table class="dir">
-  <thead><tr><th>Persona</th><th>Cargo (vía vínculo)</th><th>Datos con estado y vigencia</th></tr></thead>
-  <tbody>
-  <?php foreach ($personas as $p): ?>
-    <tr>
-      <td><a href="detalle.php?tipo=persona&id=<?= (int)$p['id'] ?>"><strong><?= e($p['nombre_mostrado']) ?></strong></a>
-        <br><code><?= e($p['codigo']) ?></code> <?= etiqueta_simulado((bool)$p['es_simulada']) ?></td>
-      <td><?php if (!$p['cargo_id']): ?><span class="hueco">Sin cargo conocido</span>
-        <?php else: ?><a href="detalle.php?tipo=cargo&id=<?= (int)$p['cargo_id'] ?>"><?= e($p['titulo_original']) ?></a>
-          <br><small class="muted"><?= e(FAMILIAS[$p['familia_principal']]) ?> · <?= e(NIVELES[$p['nivel']]) ?></small><?php endif; ?></td>
-      <td><?= lista_afirmaciones($afs['persona'][(int)$p['id']] ?? []) ?></td>
-    </tr>
+<h2 class="titulo-seccion"><?= icono('carpeta') ?> Cargos <span class="cuenta"><?= count($cargos) ?></span></h2>
+<?php if (!$cargos): ?><p class="vacio">Sin resultados en esta consulta.</p><?php else: ?>
+<div class="tarjetas">
+  <?php foreach ($cargos as $c): $lista = $afs['cargo'][(int)$c['id']] ?? []; $mejor = mejor_estado($lista); ?>
+  <article class="tarjeta-sujeto <?= $mejor ? 'est-borde-' . e(substr(clase_estado($mejor), 4)) : 'est-borde-ninguno' ?>">
+    <h3><a href="detalle.php?tipo=cargo&id=<?= (int)$c['id'] ?>"><?= e($c['titulo_original']) ?></a>
+      <small class="idioma"><?= e(strtoupper($c['idioma_titulo'])) ?></small></h3>
+    <?php if ($c['titulo_traduccion']): ?><p class="ts-meta">Traducción: <?= e($c['titulo_traduccion']) ?></p><?php endif; ?>
+    <p class="ts-meta"><?= e(FAMILIAS[$c['familia_principal']]) ?> · <?= e(NIVELES[$c['nivel']]) ?>
+      <?php if ($c['familia_secundaria']): ?><br>secundaria: <?= e(FAMILIAS[$c['familia_secundaria']]) ?><?php endif; ?></p>
+    <p class="ts-titular"><?= icono('personas') ?>
+      <?php if (!$c['titulares']): ?><span class="hueco">Sin titular</span>
+      <?php else: foreach (explode(';;', $c['titulares']) as $t): [$pid, $pcod, $pnom] = explode('|', $t, 3); ?>
+        <a href="detalle.php?tipo=persona&id=<?= (int)$pid ?>"><?= e($pnom) ?></a>
+      <?php endforeach; endif; ?></p>
+    <p class="ts-ids"><code><?= e($c['codigo']) ?></code> <?= etiqueta_simulado((bool)$c['es_simulado']) ?></p>
+    <div class="ts-pie">
+      <?= $mejor ? insignia_estado($mejor) : '<span class="hueco">Sin afirmaciones</span>' ?>
+      <?php if ($lista): ?>
+      <details class="ts-mas"><summary>Ver <?= count($lista) ?> dato(s)</summary><?= lista_afirmaciones($lista) ?></details>
+      <?php endif; ?>
+    </div>
+  </article>
   <?php endforeach; ?>
-  </tbody>
-</table>
+</div>
+<?php endif; ?>
+
+<h2 class="titulo-seccion"><?= icono('personas') ?> Personas <span class="cuenta"><?= count($personas) ?></span></h2>
+<?php if (!$personas): ?><p class="vacio">Sin resultados en esta consulta.</p><?php else: ?>
+<div class="tarjetas">
+  <?php foreach ($personas as $p): $lista = $afs['persona'][(int)$p['id']] ?? []; $mejor = mejor_estado($lista); ?>
+  <article class="tarjeta-sujeto <?= $mejor ? 'est-borde-' . e(substr(clase_estado($mejor), 4)) : 'est-borde-ninguno' ?>">
+    <div class="ts-persona"><span class="avatar av-persona"><?= e(iniciales($p['nombre_mostrado'])) ?></span>
+      <h3><a href="detalle.php?tipo=persona&id=<?= (int)$p['id'] ?>"><?= e($p['nombre_mostrado']) ?></a></h3></div>
+    <p class="ts-titular"><?= icono('carpeta') ?>
+      <?php if (!$p['cargo_id']): ?><span class="hueco">Sin cargo conocido</span>
+      <?php else: ?><a href="detalle.php?tipo=cargo&id=<?= (int)$p['cargo_id'] ?>"><?= e($p['titulo_original']) ?></a><?php endif; ?></p>
+    <?php if ($p['cargo_id']): ?><p class="ts-meta"><?= e(FAMILIAS[$p['familia_principal']]) ?> · <?= e(NIVELES[$p['nivel']]) ?></p><?php endif; ?>
+    <p class="ts-ids"><code><?= e($p['codigo']) ?></code> <?= etiqueta_simulado((bool)$p['es_simulada']) ?></p>
+    <div class="ts-pie">
+      <?= $mejor ? insignia_estado($mejor) : '<span class="hueco">Sin afirmaciones</span>' ?>
+      <?php if ($lista): ?>
+      <details class="ts-mas"><summary>Ver <?= count($lista) ?> dato(s)</summary><?= lista_afirmaciones($lista) ?></details>
+      <?php endif; ?>
+    </div>
+  </article>
+  <?php endforeach; ?>
+</div>
 <?php endif; ?>
 <?php pie();
