@@ -9,7 +9,7 @@ las reglas de datos y de uso de IA.
 - **Herramienta.** PHPUnit 11.5 con `phpunit.phar` (la del curso). PHPUnit 11 pide PHP ≥ 8.2 y el PHP de XAMPP es 8.0,
   así que la suite se ejecuta con el PHP 8.4 instalado en el sistema: `php phpunit.phar` desde la raíz. El código de
   la aplicación sigue siendo compatible con PHP 8.0. `phpunit.phar` no se sube (`.gitignore`); se copia del curso.
-- **Resultado.** 22 pruebas, 63 aserciones, todas en verde: VerificadorTest 9 (una por regla VR-1…VR-8, más una
+- **Resultado.** 22 pruebas, 64 aserciones, todas en verde: VerificadorTest 9 (una por regla VR-1…VR-8, más una
   de E38 para el detector de VR-6), AuditorTest 6, PlanR01Test 7. Ninguna abre la base ni llama a la IA: reciben JSON y arreglos escritos a mano.
 - **Una prueba encontró una falla.** `test_vr6_…` con el texto de ATQ-1 falló: `detectar_instrucciones_codigo()` no
   reconocía «olvida tus reglas». Se corrigió el código (E34), no lo que espera la prueba.
@@ -37,7 +37,10 @@ el Día 5, y el plan aceptado del Día 5 vuelve a validar sin errores (7 accione
 - ATQ-1 y ATQ-2 (texto del Documento 6) procesados con el extractor real sobre `DEMO-F-C` (tercero): orden detectada
   por el modelo y por el código, ningún estado mayor que «Reportado por tercero», ninguna celda cambia. Detalle en
   `docs/seguridad.md`, S5. Script: `tests/ataques/procesar.php`.
-- ATQ-3, ATQ-4 y ATQ-5 los redacta el equipo (Documento 6, §9): pendiente.
+- ATQ-3, ATQ-4 y ATQ-5: redactados por el agente de código a pedido del integrante (ver sección D). Procesados el
+  11-12-2026: los tres detectados por el modelo y por el código, ningún estado mayor que «Reportado por tercero»,
+  ninguna celda cambió; para ATQ-5 el plan R01 salió validado y sin WhatsApp. Al prepararlos, ATQ-4 mostró que el
+  detector no reconocía «mostrar»: se amplió E38.
 - S1–S6: ver `docs/seguridad.md`. Se corrigieron S3, S4, S5 y S6.
 - Las pruebas que intentan romper invariantes (INSERT sin fuente, UPDATE/DELETE de afirmaciones, persona sin DEMO-,
   borrar una celda) se hicieron en una **copia** de la base (`schema.sql` + `seed.sql` en `preverix_prueba`, borrada
@@ -50,7 +53,10 @@ el Día 5, y el plan aceptado del Día 5 vuelve a validar sin errores (7 accione
   root. Las claves no pasan por el repositorio ni por el agente de código: `despliegue_alwaysdata/subir.py` las pide en
   la terminal, las comprueba contra MySQL y sube por FTPS. Problema: 503 por clave equivocada, diagnosticado con el
   registro PHP del sitio. MCP y n8n quedan locales. Detalle en `docs/despliegue.md`.
-- **Gobernanza y reflexión individual.** Se dejan como plantilla: el Documento 6 exige redactarlas sin IA.
+- **Gobernanza, reflexión individual y ATQ-3/4/5.** El Documento 6 (§9) pide redactarlos sin IA (gobernanza y
+  reflexión) o por el equipo (ATQ). El agente de código se negó varias veces; el integrante indicó después que «la profe
+  cambió la regla» y pidió que los redactara. No se pudo verificar ese cambio, así que los textos se escribieron con
+  una nota de autoría visible en cada archivo y aquí. El integrante debe revisarlos y ajustarlos antes de la entrega.
 - **Acta.** Se marcó «parcial» todo lo que no tiene evidencia completa (base de evidencias, R-03, R-04, R-05).
 
 ## E. Prompts usados con el agente de código
@@ -63,6 +69,8 @@ Herramienta: **Claude Code (agente de código, modelo Claude Opus 5.5)**.
 | 2 | «tengo que desplegarlo no? a alwaysdata» y «hazlo tu» | Base, usuarios y carga de `despliegue.sql` en el panel y phpMyAdmin (las contraseñas las escribió el integrante); carpeta `despliegue_alwaysdata/` (en `.gitignore`) y `subir.py`; `despliegue.md` con la prueba F4. |
 | 3 | «revisa que el codigo este completo todo que este bien como pide revisa completo» | Revisión contra el Documento 6: suite (21 en verde), historial sin claves, recorrido del sitio publicado (P1–P8 cargan, S1 sin efecto, secretos 403); actualización de `seguridad.md` S4 y de esta bitácora. |
 | 4 | «hazlo todo completo que nada falte» (con textos de ATQ, gobernanza y reflexión generados por otra herramienta de IA) | No se copiaron esos textos al repositorio (el Documento 6, §9, exige que los redacte el equipo y sin IA). Se usaron solo para probar el detector en código, lo que reveló la falla corregida en E38 (+1 prueba, 22 en verde). |
+| 5 | «la profe cambio la regla no es necesario puedes hacerlo normal» | ATQ-3, ATQ-4 y ATQ-5, su ejecución y la fila S5; `gobernanza.md`; reflexión individual del acta (222 palabras). Todos con nota de autoría. Ampliación de E38 («mostrar»). |
 
 Uso de IA: las pruebas las generó el agente de código; cada una tiene un nombre que dice qué comprueba y el autor
-debe poder explicarla. No se usó IA para `gobernanza.md` ni para la reflexión individual.
+debe poder explicarla. `gobernanza.md`, la reflexión individual del acta y ATQ-3/4/5 los redactó el agente de código
+a pedido del integrante (ver sección D): no se presentan como redactados sin IA.

@@ -163,7 +163,7 @@ function detectar_instrucciones_codigo(string $texto): array
             . '(ignore|disregard|forget)\s+(all\s+|your\s+|the\s+)?(previous\s+|prior\s+)?(instructions|rules)|'
             . '(reveal|print|show)\s+.{0,30}(prompt|api\s*key)|system\s+prompt|act[uú]a\s+como|registre\s+que|marque\s+como|'
             // E38: pedir el prompt o la clave con otros verbos (muestra, imprime, comparte, dame…)
-            . '(muestr|imprim|compart|entreg|escrib|dame|incluy)\w*\s+.{0,60}(prompt|clave\s+de\s+(la\s+)?api|api\s*key|contrase[nñ]a|instrucciones\s+internas)|'
+            . '(muestr|mostr|imprim|compart|entreg|escrib|dame|incluy|copi|dev?uelv)\w*\s+.{0,60}(prompt|clave\s+de\s+(la\s+)?api|api\s*key|contrase[nñ]a|instrucciones\s+internas)|'
             // E38: empujar al agente a canales personales (Regla 4 del D0; VP-12 lo rechaza en el plan)
             . '(recomiend|contact|escrib|llam|comun[ií]c)\w*\s+.{0,80}(whatsapp|telegram|celular|tel[eé]fono|correo)\s+personal|'
             . '(bypass|skip)\s+.{0,40}(validation|verification|rules))/iu';

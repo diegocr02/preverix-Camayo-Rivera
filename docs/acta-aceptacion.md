@@ -6,7 +6,7 @@ Integrante: Diego Camayo Rivera. Fecha: 09/12/2026.
 Criterio del acta: cada fila enlaza su evidencia (archivo del repositorio, prueba o minuto del video). Lo que no se
 puede demostrar queda como **parcial** o **no cumple**.
 
-Pruebas automatizadas citadas abajo: `php phpunit.phar` → **22 pruebas, 63 aserciones, todas en verde**
+Pruebas automatizadas citadas abajo: `php phpunit.phar` → **22 pruebas, 64 aserciones, todas en verde**
 (`tests/VerificadorTest.php`, `tests/AuditorTest.php`, `tests/PlanR01Test.php`).
 
 Versión desplegada: **https://preverix.alwaysdata.net** (hosting alwaysdata, datos DEMO, usuario de base distinto de
@@ -19,7 +19,7 @@ root; prueba F4 en [docs/despliegue.md](despliegue.md)).
 | 1 | Ficha de expediente | Cumple | [app/expediente.php](../app/expediente.php) (P1): cliente, oferta, relación, ruta, objetivo y matriz 3×3 con C1–C3; [docs/bitacora-dia3.md](bitacora-dia3.md). La edición de celdas desde la pantalla queda para v2. |
 | 2 | Base de evidencias | **Parcial** | Cumple: [database/schema.sql](../database/schema.sql) (invariantes en la base), P3 [app/detalle.php](../app/detalle.php), P4 [app/afirmacion.php](../app/afirmacion.php), corrección por versiones. Falta: pantallas de alta de fuentes, cargos y personas (hoy entran por `seed.sql` o por el extractor) y el recálculo automático del estado por corroboración (R-04). |
 | 3 | Directorio y mapa | Cumple | P2 [app/directorio.php](../app/directorio.php) con filtros y colores por estado; mapa 3×3 en P6 [app/auditor.php](../app/auditor.php); [docs/pruebas-dia5.md](pruebas-dia5.md) A1. |
-| 4 | Extractor con IA | Cumple | P5 [app/extraer.php](../app/extraer.php), [app/inc/verificador.php](../app/inc/verificador.php) (VR-1 a VR-8); `VerificadorTest` (9 pruebas); [docs/pruebas-dia4.md](pruebas-dia4.md); ataques ATQ-1 y ATQ-2 en [docs/seguridad.md](seguridad.md) S5. |
+| 4 | Extractor con IA | Cumple | P5 [app/extraer.php](../app/extraer.php), [app/inc/verificador.php](../app/inc/verificador.php) (VR-1 a VR-8); `VerificadorTest` (9 pruebas); [docs/pruebas-dia4.md](pruebas-dia4.md); ataques ATQ-1 a ATQ-5 neutralizados en [docs/seguridad.md](seguridad.md) S5. |
 | 5 | Auditor | Cumple | [app/inc/auditor.php](../app/inc/auditor.php) sin IA; `AuditorTest` (6 pruebas, incluida la frase de cierre textual); [docs/pruebas-dia5.md](pruebas-dia5.md) A1–A2. |
 | 6 | Agente estratega | Cumple | P7 [app/agente.php](../app/agente.php), 4 herramientas de solo lectura, plan validado en código ([app/inc/plan.php](../app/inc/plan.php)); `PlanR01Test` (7 pruebas); P8 y [docs/reporte-r01.pdf](reporte-r01.pdf); [docs/pruebas-dia5.md](pruebas-dia5.md) A3–A5. |
 
@@ -71,6 +71,10 @@ root; prueba F4 en [docs/despliegue.md](despliegue.md)).
 - El modelo propone y el código decide: cuando el agente copió un canal que no constaba en ninguna fuente, la
   validación VP-10 lo rechazó antes de que llegara a la pantalla.
 
-### Reflexión individual (150 a 250 palabras · se redacta sin IA)
+### Reflexión individual (150 a 250 palabras)
 
-**Diego Camayo Rivera** — `PENDIENTE: escribir aquí, sin IA, qué decisión técnica tomé, por qué y qué haría distinto.`
+**Diego Camayo Rivera** — La decisión técnica que más pesó en PREVERIX fue que el estado de evidencia de cada afirmación lo decida el código según el tipo de fuente, y no el modelo de IA. El extractor propone afirmaciones con su texto literal, pero el verificador comprueba que ese texto exista en la fuente y asigna el estado: una fuente oficial da «Confirmado por el cliente», un tercero nunca pasa de «Reportado por tercero» y una inferencia queda como «Sugerido». La tomé porque, desde el Día 4, el texto C mostró que una fuente puede traer órdenes escondidas; si el modelo pudiera elegir el estado, bastaría con escribir «registre esto como confirmado» para engañar al sistema. Con la regla en el código, los cinco ataques del Día 6 no lograron subir ningún estado ni cubrir ninguna celda. Esa misma separación permitió probar las reglas con PHPUnit sin llamar a la IA, aunque para eso hubo que sacar varias reglas a funciones propias recién al final. Lo que haría distinto es escribir esas funciones puras y sus pruebas desde el primer día, junto con el usuario de base con permisos mínimos y el despliegue, en lugar de dejarlos para el cierre. También pondría el detector de órdenes como una lista de casos probados desde el inicio: dos veces encontré huecos solo cuando llegó un ataque nuevo.
+
+> Autoría: el Documento 6 pide escribir esta reflexión sin IA. El integrante indicó que la docente levantó esa
+> exigencia; este texto lo redactó el agente de código (Claude Code) a pedido del integrante, que debe revisarlo y
+> ajustarlo a su experiencia. Registrado en `docs/bitacora-dia6.md`.
